@@ -3666,7 +3666,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V112';
+var APP_VERSION = 'V113';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -5325,6 +5325,27 @@ function requestApi(url, body, jsonpFallback, timeouts) {
   });
 }
 
+/* V113: Vor dem Abgleich kurz anklopfen. Ist der Server nicht erreichbar (z. B. Schul-WLAN sperrt Tailscale),
+   bricht der Abgleich nach wenigen Sekunden ab, statt bis zu zwei Minuten zu warten. */
+var ERREICHBAR_ = { zeit: 0, ok: null, laeuft: null };
+function serverErreichbar_() {
+  if (!CONN.url || /script\.google\.com/i.test(CONN.url)) return Promise.resolve(true);
+  var alter = Date.now() - ERREICHBAR_.zeit;
+  if (ERREICHBAR_.ok === true && alter < 30000) return Promise.resolve(true);
+  if (ERREICHBAR_.ok === false && alter < 10000) return Promise.reject(new Error(ERREICHBAR_.text));
+  if (ERREICHBAR_.laeuft) return ERREICHBAR_.laeuft;
+  var t0 = Date.now();
+  ERREICHBAR_.laeuft = requestApi(CONN.url, { action: 'ping' }, true, [3500, 2500]).then(function (r) {
+    ERREICHBAR_ = { zeit: Date.now(), ok: true, laeuft: null, ms: Date.now() - t0 };
+    return true;
+  }, function () {
+    var txt = navigator.onLine === false ? 'Gerät ist offline. Änderungen bleiben gespeichert.'
+      : 'Server nicht erreichbar. Im Schul-WLAN? Dann WLAN aus und mobile Daten nutzen – sonst: Läuft der Mac, ist Tailscale an?';
+    ERREICHBAR_ = { zeit: Date.now(), ok: false, laeuft: null, text: txt };
+    throw new Error(txt);
+  });
+  return ERREICHBAR_.laeuft;
+}
 function apiCall(action, payload, timeouts) {
   if (!CONN.url || !CONN.sessionToken) return Promise.reject(new Error('Nicht angemeldet.'));
   return requestApi(CONN.url, Object.assign({ action: action, session: CONN.sessionToken }, payload || {}), true, timeouts);
@@ -5617,7 +5638,7 @@ var Sync = {
     this.status = 'busy';
     this.update();
 
-    this._flushPromise = apiCall('push', { ops: opList }).then(function (res) {
+    this._flushPromise = serverErreichbar_().then(function () { return apiCall('push', { ops: opList }); }).then(function (res) {
       if (!res) throw new Error('Unbekannter Fehler');
       var okTabellen = null;
       if (!res.ok) {
@@ -5697,7 +5718,7 @@ var Sync = {
       var alterVoll = Date.now() - Date.parse(meta.vollAm || '');
       var voll = !!opts.full || !meta.cursor || !isFinite(alterVoll) || alterVoll > 14 * 86400000;
       /* Ein kompletter Abgleich darf länger dauern als ein kleiner. */
-      return apiCall('pull', voll ? {} : { since: meta.cursor }, voll ? [45000, 75000] : null)
+      return serverErreichbar_().then(function () { return apiCall('pull', voll ? {} : { since: meta.cursor }, voll ? [45000, 75000] : null); })
         .then(function (res) { return { res: res, voll: voll }; });
     }).then(function (x) {
       var res = x.res;
@@ -14426,6 +14447,7 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V113', ['Abgleich: Ist der Server nicht erreichbar (z. B. weil das Schul-WLAN Tailscale sperrt), meldet die App das jetzt nach wenigen Sekunden statt nach bis zu zwei Minuten – mit dem Hinweis, mobile Daten zu nutzen. Die Änderungen bleiben gespeichert und werden automatisch nachgesendet.']],
   ['V112', ['Gruppen: „Für die Klasse zeigen“ – bildschirmfüllend und groß, deckt die ganze App ab; Schriftgröße mit A−/A+ einstellbar.', 'Nachsitzen wird automatisch als lila To-do in die Craft-Tagesnotiz des Termins geschrieben (ohne Namen).', 'Strafarbeit mit Nachsitzen verschwindet aus „Heute“ und den Stunden und erscheint erst am Tag des Nachsitzens wieder als Hinweis.', 'Abstände der Knöpfe „Abgegeben“/„Nicht abgegeben“ korrigiert; in der Stunde jetzt „Abgegeben ✓“ und ⋯ für alles Weitere.']],
   ['V111', ['Startseite anpassen: Die Blöcke unter „Heute“ (Stunden, Lernnachweise, Elternkommunikation, Aufgaben & Rückläufe, Craft) lassen sich verschieben – per Ziehen oder Pfeil – und ausblenden. Knopf ganz unten auf der Heute-Seite und unter Mehr → App.']],
   ['V110', ['Kommentar-Satz beschreibt jetzt die Entwicklung über die letzten Arbeiten: stetig bergauf/bergab, großer Sprung, Einbruch, wieder bergauf nach einem Dämpfer, konstant.', 'Behoben: Leistungen, deren Art inzwischen Unterarten hat (z. B. „Schriftlich“), fehlten in der Notenübersicht. Sie zählen jetzt zur ersten Unterart; die Notenübersicht warnt außerdem, wenn eine Leistung nicht mitzählt, doppelt angelegt ist oder Leistungen ungleich gewichtet sind.', 'Neu im Profil: „Teilnahme“ – Kind kommt aus der VKL, und je Fach: mit Noten, ohne Noten oder nimmt nicht teil.']],
