@@ -3682,7 +3682,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V118';
+var APP_VERSION = 'V119';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -5616,6 +5616,11 @@ var Sync = {
      und wird beim nächsten Öffnen erneut gesendet (der Server überschreibt dann nur mit demselben Stand). */
   /* V118: Netz hat sich evtl. geändert → Erreichbarkeit neu prüfen (von außerhalb aufrufbar). */
   netzVergessen: function () { ERREICHBAR_.zeit = 0; },
+  /* V119: Wöchentliche Notenablage – PDFs gehen an den Server auf dem Mac und landen dort im Ordner „Notenübersichten“. */
+  ablegen: function (ordner, dateien) {
+    if (!this.configured()) return Promise.reject(new Error('Nicht mit dem Server verbunden.'));
+    return serverErreichbar_().then(function () { return apiCall('ablage', { ordner: ordner, dateien: dateien }, [60000, 60000]); });
+  },
 
   abschiedSenden: function () {
     var self = this;
@@ -8959,7 +8964,7 @@ function inboxHTML(datum,teile,mitKopf){
   function taskRow(it){
     if(it.typ==='liste')return '<div class="today-task"><button class="inbox-open" data-act="aufgabe-open" data-aufgabe="'+A.esc(it.a.id)+'"><div class="inbox-icon ic-liste">'+ICON_('liste')+'</div><div class="inbox-main"><b>'+A.esc(it.titel)+'</b><span>'+A.esc(it.sub)+(it.offen!==undefined?' · '+it.offen+' offen':'')+'</span></div><div class="chev">›</div></button><div class="today-task-actions">'+(it.offen>0?'<button class="btn small" data-act="eltern-erinnern" data-aufgabe="'+A.esc(it.a.id)+'">Eltern erinnern</button>':'')+'</div></div>';
     if(it.typ==='wiedervorlage')return '<div class="today-task" data-wisch="1"><button class="inbox-open" data-act="open-sus" data-sus="'+it.sus.id+'"><div class="inbox-icon ic-wv">'+ICON_('wv')+'</div><div class="inbox-main"><b>'+A.esc(it.titel)+klasseChip_(it.sus)+'</b>'+'<span>'+A.esc(it.sub)+'</span></div><div class="chev">›</div></button><div class="today-task-actions"><button class="btn small" data-act="wv-erledigt" data-id="'+A.esc(it.wv.id)+'">Erledigt</button></div></div>';
-    if(it.typ==='straf')return '<div class="today-task t-straf'+(it.faellig?' faellig':'')+'"'+(it.faellig?' data-wisch="1"':'')+'><button class="inbox-open" data-act="open-sus" data-sus="'+it.sus.id+'"><div class="inbox-icon ic-straf'+(it.faellig?' faellig':'')+'">'+ICON_('straf')+'</div><div class="inbox-main"><b>'+A.esc(it.titel)+klasseChip_(it.sus)+'</b>'+'<span>'+A.esc(it.sub)+'</span></div><div class="chev">›</div></button><div class="today-task-actions">'+(it.faellig?'<button class="btn small primary" data-act="straf-erledigt" data-straf-id="'+A.esc(it.x.aufgabe.id)+'">'+(it.x.aufgabe.nachsitzen?'Nachsitzen erledigt ✓':'Abgegeben ✓')+'</button>'+(it.x.aufgabe.nachsitzen?'':'<button class="btn small" data-act="straf-nachsitzen" data-straf-id="'+A.esc(it.x.aufgabe.id)+'">Nicht abgegeben</button>'):'')+'</div></div>';
+    if(it.typ==='straf')return '<div class="today-task t-straf'+(it.faellig?' faellig':'')+'"'+(it.faellig?' data-wisch="1"':'')+'><button class="inbox-open" data-act="straf-optionen" data-straf-id="'+A.esc(it.x.aufgabe.id)+'" data-sus="'+it.sus.id+'"><div class="inbox-icon ic-straf'+(it.faellig?' faellig':'')+'">'+ICON_('straf')+'</div><div class="inbox-main"><b>'+A.esc(it.titel)+klasseChip_(it.sus)+'</b>'+'<span>'+A.esc(it.sub)+'</span></div><div class="chev">›</div></button><div class="today-task-actions"><button class="btn small'+(it.faellig?' primary':'')+'" data-act="straf-erledigt" data-straf-id="'+A.esc(it.x.aufgabe.id)+'">'+(it.x.aufgabe.nachsitzen?'Nachsitzen erledigt ✓':'Abgegeben ✓')+'</button>'+(it.faellig&&!it.x.aufgabe.nachsitzen?'<button class="btn small" data-act="straf-nachsitzen" data-straf-id="'+A.esc(it.x.aufgabe.id)+'">Nicht abgegeben</button>':'')+'</div></div>';
     return '<div class="today-task t-hinweis"><button class="inbox-open" data-act="open-sus" data-sus="'+it.sus.id+'"><div class="inbox-icon ic-hinweis">'+ICON_('hinweis')+'</div><div class="inbox-main"><b>'+A.esc(it.titel)+klasseChip_(it.sus)+'</b>'+'<span>'+A.esc(it.sub)+'</span></div><div class="chev">›</div></button></div>';
   }
   var elternKopf='<div class="today-section-head"><div class="today-section-title"><h3>Elternkommunikation</h3><span class="today-count">'+eltern.length+'</span></div><button class="btn small" style="white-space:nowrap;flex-shrink:0" data-act="eltern-generator">＋ Nachricht</button></div>';
@@ -11428,6 +11433,9 @@ VIEWS.mehr = {
       '<button class="row" data-act="craft-api"><div class="row-main"><div class="row-title">Craft-Verbindung</div>' +
         '<div class="row-sub">' + (craftTodoVerbunden_() ? 'verbunden · To-dos gehen in die Tagesnotiz' : 'nötig für To-dos (landen in der Craft-Tagesnotiz)') + '</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="kurzbefehl-todo"><div class="row-main"><div class="row-title">iPhone-Kurzbefehl für To-dos</div><div class="row-sub">To-do nach Craft per Siri oder Rückseite-Tippen – ohne die App zu öffnen</div></div><div class="chev">›</div></button>' +
+      (function(){var z=A.cfg('notenAblageZuletzt')||{},an=A.cfg('notenAblageAn')!==false;return '<button class="row" data-act="noten-ablage-umschalten"><div class="row-main"><div class="row-title">Wöchentliche Noten-PDFs auf dem Mac: '+(an?'an':'aus')+'</div>'+
+        '<div class="row-sub">'+(z.kw?'zuletzt '+A.esc(z.kw)+' · '+(z.anzahl||0)+' PDFs · Ordner „Notenübersichten“ im Server-Ordner':'jeden Freitag automatisch, sobald die App mit dem Server abgleicht')+'</div></div><div class="chev">›</div></button>'+
+        '<button class="row" data-act="noten-ablage-jetzt"><div class="row-main"><div class="row-title">Noten-PDFs jetzt auf dem Mac ablegen</div><div class="row-sub">unverschlüsselt · nicht in iCloud</div></div><div class="chev">›</div></button>';})() +
       '<button class="row" data-act="export"><div class="row-main"><div class="row-title">Daten exportieren</div>' +
         '<div class="row-sub">Sicherungsdatei (JSON)</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="import"><div class="row-main"><div class="row-title">Daten importieren</div>' +
@@ -12344,6 +12352,34 @@ ACT['straf-erledigt'] = function (el) {
   render();
 };
 
+/* V119: Tippen auf eine Strafarbeit unter „Heute“ öffnet ein Fenster: abhaken, Frist verschieben, Nachsitzen, zum Kind. */
+ACT['straf-optionen'] = function (el) {
+  var id = el.getAttribute('data-straf-id'), x = strafAusId_(id); if (!x.sus || !x.kurs) { if (el.getAttribute('data-sus')) push('sus', { id: el.getAttribute('data-sus') }); return; }
+  var a = A.strafAufgaben(x.kurs.id, x.sus.id).concat(A.listenStrafAufgaben(x.kurs.id, x.sus.id)).filter(function (y) { return y.id === id; })[0] || {};
+  var ns = a.nachsitzen, naechste = naechsteStundeDatum_(x.kurs, A.todayISO()), woche = A.addDays(a.frist && a.frist > A.todayISO() ? a.frist : A.todayISO(), 7);
+  var info = (a.anzahl > 1 ? a.anzahl + '× · ' : '') + (x.kurs.fach || '') + (a.grund ? ' · ' + a.grund : '') + (a.listeTitel ? ' · „' + a.listeTitel + '“' : '') +
+    (ns ? ' · Nachsitzen ' + A.fmtDateShort(ns.datum) + (ns.zeit ? ' ' + ns.zeit : '') : (a.frist ? ' · abgeben bis ' + A.fmtDateShort(a.frist) : ''));
+  var knopf = function (txt, extra, cls) { return '<button class="btn block' + (cls ? ' ' + cls : '') + '" style="margin-top:8px" ' + extra + '>' + txt + '</button>'; };
+  var idA = 'data-straf-id="' + A.esc(id) + '"';
+  var body = '<div class="hint-box">' + A.esc(info) + '</div>' +
+    knopf(ns ? 'Nachsitzen erledigt ✓' : 'Abgegeben ✓', 'data-so="erledigt"', 'primary') +
+    (ns ? '' : (naechste ? knopf('Frist: nächste Stunde (' + A.fmtDateShort(naechste) + ')', 'data-so="frist" data-d="' + naechste + '"') : '') +
+      knopf('Frist: eine Woche später (' + A.fmtDateShort(woche) + ')', 'data-so="frist" data-d="' + woche + '"') +
+      knopf('Frist / Umfang ändern …', 'data-so="frist-form"') +
+      knopf('Nicht abgegeben → Nachsitzen …', 'data-so="nachsitzen"')) +
+    knopf('Zum Kind', 'data-so="kind"');
+  Modal.open({ title: 'Strafarbeit · ' + A.susName(x.sus), closeLabel: 'Schließen', body: body, after: function (bg, close) {
+    bg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-so]'); if (!b) return; var w = b.getAttribute('data-so'); close();
+      var fake = { getAttribute: function (k) { return k === 'data-straf-id' ? id : null; } };
+      if (w === 'erledigt') ACT['straf-erledigt'](fake);
+      else if (w === 'frist') { A.strafFristSetzen(id, b.getAttribute('data-d')); window.toast('Frist: ' + A.fmtDateShort(b.getAttribute('data-d'))); render(); }
+      else if (w === 'frist-form') ACT['straf-frist'](fake);
+      else if (w === 'nachsitzen') ACT['straf-nachsitzen'](fake);
+      else if (w === 'kind') push('sus', { id: x.sus.id });
+    });
+  } });
+};
 function strafAusId_(id) { var t = String(id || '').split('|'); return { kurs: A.byId('Kurse', t[0]), sus: A.byId('SuS', t[1]) }; }
 ACT['straf-frist'] = function (el) {
   var id = el.getAttribute('data-straf-id'), x = strafAusId_(id); if (!x.sus) return;
@@ -13579,6 +13615,34 @@ ACT['kind-pdf'] = function (el) {
     window.toast('Übersicht konnte nicht erstellt werden.', true);
   }
 };
+
+/* ---------------------------------------------- V119 Wöchentliche Notenablage */
+function isoKw_(iso){var d=new Date(iso+'T12:00:00'),t=(d.getDay()+6)%7;d.setDate(d.getDate()-t+3);var j=d.getFullYear(),e=new Date(j,0,4,12),n=1+Math.round(((d-e)/86400000-3+((e.getDay()+6)%7))/7);return j+'-KW'+(n<10?'0':'')+n;}
+/* Fr–So zählt die laufende Woche; Mo–Do wird ggf. die vergangene Woche nachgeholt. */
+function notenAblageZiel_(){var h=A.todayISO(),wd=new Date(h+'T12:00:00').getDay();return isoKw_([5,6,0].indexOf(wd)>=0?h:A.addDays(h,-7));}
+function notenAblageFaellig_(){if(A.cfg('notenAblageAn')===false||VORSCHAU_AKTIV)return false;if(!A.Sync.configured())return false;return String(A.cfg('notenAblageKW')||'')<notenAblageZiel_();}
+function blobZuB64_(blob){return new Promise(function(ok,fail){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1]||'');};r.onerror=fail;r.readAsDataURL(blob);});}
+var NOTEN_ABLAGE_LAEUFT_=false;
+function notenAblageAusfuehren_(manuell){
+  if(NOTEN_ABLAGE_LAEUFT_)return Promise.resolve(false);NOTEN_ABLAGE_LAEUFT_=true;
+  var ordner=manuell?isoKw_(A.todayISO()):notenAblageZiel_();
+  var kurse=A.alleKurse().filter(function(k){return A.list('Leistungen',function(l){return l.kursId===k.id;}).length;});
+  var namen={};
+  var jobs=kurse.map(function(k){var blob;try{blob=notenPdfBlob_(k.id);}catch(e){return Promise.resolve(null);}
+    var n='Noten_'+safePdfFilename_(A.kursLabel(k));if(namen[n])n+='_'+k.id.slice(-4);namen[n]=1;
+    return blobZuB64_(blob).then(function(b){return {name:n+'.pdf',daten:b};});});
+  return Promise.all(jobs).then(function(arr){
+    arr=arr.filter(Boolean);
+    return A.Sync.ablegen(ordner,arr).then(function(res){
+      if(!res||!res.ok){var m=res&&res.error==='unknown_action'?'Der Server auf dem Mac ist noch nicht aktualisiert (im Server-Ordner „server-reparieren.command“ doppelklicken).':(res&&res.message||'Ablage fehlgeschlagen');throw new Error(m);}
+      if(ordner>=String(A.cfg('notenAblageKW')||''))A.setCfg('notenAblageKW',ordner);
+      A.setCfg('notenAblageZuletzt',{kw:ordner,zeit:new Date().toISOString(),anzahl:arr.length,pfad:res.pfad||''});
+      if(manuell)window.toast(arr.length+' Noten-PDFs liegen auf dem Mac in „'+(res.pfad||ordner)+'“');
+      return true;});
+  }).catch(function(e){if(manuell)window.toast('Notenablage: '+(e&&e.message||e),true);return false;}).then(function(x){NOTEN_ABLAGE_LAEUFT_=false;return x;});
+}
+ACT['noten-ablage-jetzt']=function(){window.toast('Noten-PDFs werden erstellt …');notenAblageAusfuehren_(true).then(function(ok){if(ok)render();});};
+ACT['noten-ablage-umschalten']=function(){var an=A.cfg('notenAblageAn')!==false;A.setCfg('notenAblageAn',!an);render();window.toast(an?'Wöchentliche Notenablage aus':'Wöchentliche Notenablage an');};
 
 ACT['noten-pdf'] = function (el) {
   var kursId = el.getAttribute('data-kurs') || ((currentView().p || {}).id) || '';
@@ -15799,6 +15863,7 @@ window.addEventListener('online', function () { if (A.Sync.configured()) A.Sync.
       A.Sync._fremd = false;
       return A.Sync.pull().then(function () {
         if (A.Sync._fremd && !wirdBearbeitet()) { render(); }
+        try { if (notenAblageFaellig_()) notenAblageAusfuehren_(false); } catch (e) {}
       });
     }).catch(function () {}).then(function () { laeuft = false; });
   }
