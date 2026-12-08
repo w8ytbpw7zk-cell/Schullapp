@@ -1777,6 +1777,23 @@ button.week-cell { cursor: pointer; font: inherit; }
   touch-action: pan-x pan-y;
   padding: 2px 1px 10px;
 }
+.sitz-tisch-grid.sitz-frei { display: block; position: relative; margin: 0 auto; min-width: 0; }
+.sitz-frei.layout { background-image: radial-gradient(circle, var(--line) 1px, transparent 1.2px); background-size: calc(var(--sw) / 2) calc(var(--rh) / 2); border-radius: 12px; }
+.sitz-frei > .sitz-frei-tisch { position: absolute; box-sizing: border-box; height: calc(var(--rh) - 14px); margin: 0; }
+.sitz-frei > .sitz-tisch.sitz-frei-tisch { padding: 6px; }
+.sitz-frei .sitz-tisch-sitze { grid-template-columns: repeat(var(--sitzanzahl, 2), minmax(0, 1fr)); }
+.sitz-frei .sitzplatz { min-height: 0; height: calc(var(--rh) - 40px); display: flex; align-items: center; justify-content: center; }
+.sitz-frei.layout > .sitz-frei-tisch { touch-action: none; cursor: grab; padding: 20px 6px 6px; font-size: 12px; overflow: hidden; }
+.sitz-frei.layout > .sitz-frei-tisch.zieht { opacity: .85; box-shadow: 0 10px 28px rgba(0,0,0,.18); z-index: 5; cursor: grabbing; }
+.sitz-layout-leiste { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; }
+.sitz-pool { margin-top: 16px; padding: 12px; border-radius: 14px; background: var(--surface-2); }
+.sitz-pool.drop-target { box-shadow: inset 0 0 0 2px var(--accent); }
+.sitz-pool-titel { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.sitz-pool-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sitz-pool-chip { padding: 8px 12px; border-radius: 99px; background: var(--surface); font-weight: 650; font-size: 13px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.sitz-pool-chip.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.sitz-pool-chip.dragging { opacity: .38; }
+.sitz-pool-hint { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
 .sitz-tisch-grid {
   display: grid;
   grid-template-columns: repeat(var(--tische-pro-reihe), minmax(0, 1fr));
@@ -3682,7 +3699,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V119';
+var APP_VERSION = 'V120';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -7760,6 +7777,37 @@ function sitzPlanDoppeltische(plan) {
 
 /* V5: Ein Tisch kann beliebig viele Sitzplätze haben. Bestehende V4-Pläne
    mit Doppeltischen werden beim ersten Öffnen verlustfrei übernommen. */
+/* V120: Freie Tischanordnung. Jeder Tisch hat eine Position x/y in Raster-Einheiten
+   (x = Platzbreiten von links, y = Reihen von vorne). Alte Pläne ohne Positionen werden aus dem
+   bisherigen Reihen-Raster umgerechnet. „bekannt“ merkt sich, wer schon eingeplant war – nur wirklich
+   neue Schüler:innen werden automatisch auf freie Plätze gesetzt, alle anderen dürfen „ohne Platz“ sein. */
+var SITZ_SPALTE_ = 2.6;
+function sitzPosZahl_(v) { var n = Number(v); return isFinite(n) ? Math.max(0, Math.round(n * 2) / 2) : null; }
+function sitzRasterPositionen_(items, tpr, nurFehlende) {
+  tpr = Math.max(1, Math.min(8, Math.round(tpr || 3)));
+  var row = 0, col = 0;
+  var startY = 0;
+  if (nurFehlende) {
+    items.forEach(function (it) { if (it && it.type === 'table' && it.x !== null && it.y !== null && it.x !== undefined && it.y !== undefined) startY = Math.max(startY, it.y + 1); });
+  }
+  items.forEach(function (it) {
+    if (!it || it.type !== 'table') { if (!nurFehlende) { col += 1; if (col >= tpr) { row++; col = 0; } } return; }
+    var size = Math.max(1, it.size || 2), span = Math.max(1, Math.min(tpr, Math.ceil(size / 2)));
+    if (nurFehlende && it.x !== null && it.x !== undefined && it.y !== null && it.y !== undefined) return;
+    if (col + span > tpr) { row++; col = 0; }
+    var breite = span * SITZ_SPALTE_ - 0.6;
+    it.x = Math.max(0, Math.round((col * SITZ_SPALTE_ + (breite - size) / 2) * 2) / 2);
+    it.y = startY + row;
+    col += span; if (col >= tpr) { row++; col = 0; }
+  });
+}
+function sitzFreiePosition_(items) {
+  var maxY = -1; items.forEach(function (it) { if (it && it.type === 'table') maxY = Math.max(maxY, it.y || 0); });
+  var y = Math.max(0, maxY), belegt = 0;
+  items.forEach(function (it) { if (it && it.type === 'table' && it.y === y) belegt = Math.max(belegt, (it.x || 0) + it.size + 0.5); });
+  if (belegt > 9) { y = maxY + 1; belegt = 0; }
+  return { x: belegt, y: y };
+}
 function sitzPlanFlex(klasseId) {
   var alle = A.cfg('sitzplaene') || {};
   var raw = A.clone(alle[klasseId] || {});
@@ -7770,14 +7818,15 @@ function sitzPlanFlex(klasseId) {
   var plan;
   if (A.num(raw.version, 0) >= 5 && Array.isArray(raw.items)) {
     plan = {
-      version: 5,
+      version: 6,
       tischeProReihe: Math.max(1, Math.min(8, Math.round(A.num(raw.tischeProReihe, 3) || 3))),
+      bekannt: Array.isArray(raw.bekannt) ? raw.bekannt.slice() : null,
       items: raw.items.map(function (it) {
         if (!it || it.type === 'gap') return { type: 'gap' };
         var size = Math.max(1, Math.min(12, Math.round(A.num(it.size, 2) || 2)));
         var seats = Array.isArray(it.seats) ? it.seats.slice(0, size) : [];
         while (seats.length < size) seats.push('');
-        return { type: 'table', size: size, seats: seats };
+        return { type: 'table', size: size, seats: seats, x: sitzPosZahl_(it.x), y: sitzPosZahl_(it.y) };
       })
     };
   } else {
@@ -7785,24 +7834,25 @@ function sitzPlanFlex(klasseId) {
     var items = [];
     for (var i = 0; i < alt.seats.length; i += 2) {
       if (alt.slots[i] || alt.slots[i + 1]) {
-        items.push({ type: 'table', size: 2, seats: [alt.seats[i] || '', alt.seats[i + 1] || ''] });
+        items.push({ type: 'table', size: 2, seats: [alt.seats[i] || '', alt.seats[i + 1] || ''], x: null, y: null });
       } else {
         items.push({ type: 'gap' });
       }
     }
-    plan = { version: 5, tischeProReihe: Math.max(1, alt.cols / 2), items: items };
+    plan = { version: 6, tischeProReihe: Math.max(1, alt.cols / 2), bekannt: null, items: items };
   }
 
-  if (!plan.items.length) plan.items.push({ type: 'table', size: 2, seats: ['', ''] });
+  if (!plan.items.some(function (it) { return it && it.type === 'table'; })) plan.items.push({ type: 'table', size: 2, seats: ['', ''], x: null, y: null });
+
+  /* Positionen ergänzen */
+  var mitPos = plan.items.filter(function (it) { return it && it.type === 'table' && it.x !== null && it.y !== null; }).length;
+  if (!mitPos) sitzRasterPositionen_(plan.items, plan.tischeProReihe, false);
+  else sitzRasterPositionen_(plan.items, plan.tischeProReihe, true);
 
   /* Nur aktuelle Schüler:innen, jede Person höchstens einmal. */
   var gesehen = {};
   plan.items.forEach(function (it) {
     if (!it || it.type !== 'table') return;
-    it.size = Math.max(1, Math.min(12, Math.round(A.num(it.size, 2) || 2)));
-    if (!Array.isArray(it.seats)) it.seats = [];
-    it.seats = it.seats.slice(0, it.size);
-    while (it.seats.length < it.size) it.seats.push('');
     it.seats = it.seats.map(function (id) {
       id = String(id || '');
       if (!id || !erlaubt[id] || gesehen[id]) return '';
@@ -7811,44 +7861,44 @@ function sitzPlanFlex(klasseId) {
     });
   });
 
-  /* Neue Schüler:innen landen zuerst auf freien vorhandenen Plätzen. */
+  /* Wirklich neue Schüler:innen landen auf freien Plätzen. Wer bewusst „ohne Platz“ ist, bleibt dort. */
+  var bekannt = {};
+  (plan.bekannt || []).forEach(function (id) { bekannt[id] = true; });
   aktuell.forEach(function (id) {
-    if (gesehen[id]) return;
+    if (gesehen[id] || (plan.bekannt && bekannt[id])) return;
     var eingesetzt = false;
     for (var i = 0; i < plan.items.length && !eingesetzt; i++) {
       var it = plan.items[i];
       if (!it || it.type !== 'table') continue;
       for (var j = 0; j < it.seats.length; j++) {
-        if (!it.seats[j]) {
-          it.seats[j] = id;
-          eingesetzt = true;
-          break;
-        }
+        if (!it.seats[j]) { it.seats[j] = id; eingesetzt = true; break; }
       }
     }
     if (!eingesetzt) {
-      var gap = plan.items.findIndex(function (it) { return !it || it.type === 'gap'; });
-      var neu = { type: 'table', size: 2, seats: [id, ''] };
-      if (gap >= 0) plan.items[gap] = neu;
-      else plan.items.push(neu);
+      var pos = sitzFreiePosition_(plan.items);
+      plan.items.push({ type: 'table', size: 2, seats: [id, ''], x: pos.x, y: pos.y });
     }
     gesehen[id] = true;
   });
-
+  plan.ohnePlatz = aktuell.filter(function (id) { return !gesehen[id]; });
   return plan;
 }
 
 function setSitzPlanFlex(klasseId, plan) {
   var alle = A.clone(A.cfg('sitzplaene') || {});
   alle[klasseId] = {
-    version: 5,
+    version: 6,
     tischeProReihe: Math.max(1, Math.min(8, Math.round(A.num(plan.tischeProReihe, 3) || 3))),
+    bekannt: A.susDerKlasse(klasseId).map(function (s) { return s.id; }),
     items: (plan.items || []).map(function (it) {
       if (!it || it.type === 'gap') return { type: 'gap' };
       var size = Math.max(1, Math.min(12, Math.round(A.num(it.size, 2) || 2)));
       var seats = Array.isArray(it.seats) ? it.seats.slice(0, size) : [];
       while (seats.length < size) seats.push('');
-      return { type: 'table', size: size, seats: seats };
+      var o = { type: 'table', size: size, seats: seats };
+      if (sitzPosZahl_(it.x) !== null) o.x = sitzPosZahl_(it.x);
+      if (sitzPosZahl_(it.y) !== null) o.y = sitzPosZahl_(it.y);
+      return o;
     })
   };
   A.setCfg('sitzplaene', alle);
@@ -9001,10 +9051,15 @@ function setSitzRegelnFuer(klasseId, regeln) {
   var all = A.clone(A.cfg('sitzregeln') || {}); all[klasseId] = regeln; A.setCfg('sitzregeln', all);
 }
 function sitzPositionen(plan) {
-  var out=[];
-  /* V107: x = Platznummer in der Reihe von links (über Tischgrenzen hinweg), für „in der Nähe“ und „weit weg“. */
-  var tpr=Math.max(1,plan.tischeProReihe), rowX=0;
-  (plan.items||[]).forEach(function(it,ti){ if(ti%tpr===0) rowX=0; if(!it||it.type!=='table'){ rowX+=2; return; } (it.seats||[]).forEach(function(id,si){ out.push({key:sitzKey(ti,si),tisch:ti,platz:si,id:id||'',row:Math.floor(ti/tpr),col:ti%tpr,x:rowX+si}); }); rowX+=(it.seats||[]).length; });
+  /* V120: aus den freien Tischpositionen. row = Reihe (gerundet), x = Platz-Koordinate von links. */
+  var out = [];
+  (plan.items || []).forEach(function (it, ti) {
+    if (!it || it.type !== 'table') return;
+    var tx = A.num(it.x, 0), ty = A.num(it.y, 0);
+    (it.seats || []).forEach(function (id, si) {
+      out.push({ key: sitzKey(ti, si), tisch: ti, platz: si, id: id || '', row: Math.round(ty), col: Math.round(tx / SITZ_SPALTE_), x: tx + si });
+    });
+  });
   return out;
 }
 function sitzPlanAusBelegung(plan, belegung) {
@@ -9023,12 +9078,12 @@ function sitzPrio_(r, art, key, typ, paar) {
 /* V54: „nicht neben“ gilt auch für direkt davor und dahinter (gleiche Spalte, Reihe ±1, gleicher Platz am Tisch) */
 function sitzNah_(a, b) {
   if (a.tisch === b.tisch) return Math.abs(a.platz - b.platz) === 1 ? 'neben' : '';
-  if (a.col === b.col && Math.abs(a.row - b.row) === 1 && a.platz === b.platz) return 'hintereinander';
+  if (Math.abs(a.row - b.row) === 1 && Math.abs(a.x - b.x) < 0.6) return 'hintereinander';
   return '';
 }
 /* V107: „in der Nähe“ = direkt daneben, nur eine Person dazwischen, oder direkt/schräg davor bzw. dahinter. */
 function sitzNaehe_(a, b) {
-  var dx = Math.abs(a.x - b.x), dr = Math.abs(a.row - b.row);
+  var dx = Math.round(Math.abs(a.x - b.x)), dr = Math.abs(a.row - b.row);
   if (dr === 0) return dx === 1 ? 'sitzen direkt nebeneinander' : dx === 2 ? 'nur eine Person dazwischen' : '';
   if (dr === 1) return dx === 0 ? 'sitzen direkt hintereinander' : dx === 1 ? 'sitzen schräg hintereinander' : '';
   return '';
@@ -9055,14 +9110,15 @@ function sitzAuswertung(klasseId, plan) {
     else if (x.typ === 'nicht-tisch') { ok = !sameT; grund = 'sitzen am selben Tisch'; }
     else if (x.typ === 'nicht-nah') { var nh = sitzNaehe_(a, b); ok = !nh; grund = nh; }
     else if (x.typ === 'gern-neben') { ok = sameT; grund = 'sitzen an verschiedenen Tischen'; }
-    else if (x.typ === 'weit') { ok = !sameT && Math.abs(a.row - b.row) + Math.abs(a.col - b.col) >= 2; grund = 'sitzen zu nah beieinander'; fern += 1 - Math.min(1, sitzAbstand_(a, b) / maxAbst); }
+    else if (x.typ === 'weit') { ok = !sameT && Math.abs(a.row - b.row) + Math.abs(a.x - b.x) / SITZ_SPALTE_ >= 2; grund = 'sitzen zu nah beieinander'; fern += 1 - Math.min(1, sitzAbstand_(a, b) / maxAbst); }
     e.status = ok ? 'ok' : 'verletzt'; e.grund = ok ? '' : grund; add(e);
   });
   Object.keys(r.zonen).forEach(function (id) {
     var p = byId[id], z = r.zonen[id], e = { art: 'zone', prio: sitzPrio_(r, 'zone', id), text: sitzSusN_(id) + ' · bevorzugt ' + z, sus: [id] };
     if (!p) { e.status = 'nicht-pruefbar'; e.grund = 'sitzt aktuell auf keinem Platz.'; add(e); return; }
-    var rows = Math.max(1, Math.ceil((plan.items || []).length / Math.max(1, plan.tischeProReihe)));
-    var ok = z === 'vorne' ? p.row === 0 : z === 'hinten' ? p.row >= rows - 1 : z === 'rand' ? (p.col === 0 || p.col === plan.tischeProReihe - 1) : true;
+    var minRow = Math.min.apply(null, pos.map(function (q) { return q.row; })), maxRow = Math.max.apply(null, pos.map(function (q) { return q.row; }));
+    var reihe = pos.filter(function (q) { return q.row === p.row; }), minX = Math.min.apply(null, reihe.map(function (q) { return q.x; })), maxX = Math.max.apply(null, reihe.map(function (q) { return q.x; }));
+    var ok = z === 'vorne' ? p.row === minRow : z === 'hinten' ? p.row === maxRow : z === 'rand' ? (p.x === minX || p.x === maxX) : true;
     e.status = ok ? 'ok' : 'verletzt'; e.grund = ok ? '' : 'sitzt nicht ' + (z === 'vorne' ? 'vorne' : z === 'hinten' ? 'hinten' : 'am Rand'); add(e);
   });
   Object.keys(r.fixiert).forEach(function (id) {
@@ -10365,33 +10421,20 @@ VIEWS.sitzplan = {
     var layout = !!ui.sitzLayout;
     var perspektive = ui.sitzPerspektive === 'pult' ? 'pult' : 'raum';
     var aus = sitzAuswertung(k.id, plan);
-    var renderItems = plan.items.slice();
+    /* V120: freie Anordnung – jeder Tisch liegt an seiner eigenen Position. */
+    var SW = 74, RH = 98, maxX = 6, maxY = 0;
+    plan.items.forEach(function (it) { if (it && it.type === 'table') { maxX = Math.max(maxX, it.x + it.size); maxY = Math.max(maxY, it.y); } });
+    var canvasW = Math.round(maxX * SW + (layout ? SW * 2 : 8)), canvasH = Math.round((maxY + 1) * RH + (layout ? RH : 0));
 
-    if (layout) {
-      for (var x = 0; x < plan.tischeProReihe; x++) renderItems.push({ type: 'gap' });
-    }
-
-    var tische = renderItems.map(function (it, ti) {
-      if (!it || it.type === 'gap') {
-        return layout
-          ? '<button class="sitz-tisch-slot" data-act="sitz-tisch-neu" data-index="' + ti + '" data-tisch-drop="' + ti + '">' +
-              '<span class="plus">＋</span><span>Tisch</span></button>'
-          : '<div class="sitz-tisch-luecke" aria-hidden="true"></div>';
-      }
-
-      var size = Math.max(1, A.num(it.size, 2));
-      var span = Math.max(1, Math.min(plan.tischeProReihe, Math.ceil(size / 2)));
-      var minBreite = Math.max(132, size * 67);
-      var namen = (it.seats || []).map(function (sid) {
-        var s = sid ? A.byId('SuS', sid) : null;
-        return s ? A.susKurz(s) : '';
-      }).filter(Boolean);
-      var style = '--sitzanzahl:' + size + ';grid-column:span ' + span + ';min-width:' + minBreite + 'px';
+    var tische = plan.items.map(function (it, ti) {
+      if (!it || it.type !== 'table') return '';
+      var size = it.size;
+      var namen = (it.seats || []).map(function (sid) { var s = sid ? A.byId('SuS', sid) : null; return s ? A.susKurz(s) : ''; }).filter(Boolean);
+      var style = 'left:' + Math.round(it.x * SW) + 'px;top:' + Math.round(it.y * RH) + 'px;width:' + (size * SW - 8) + 'px;--sitzanzahl:' + size;
 
       if (layout) {
-        return '<button class="sitz-tisch-edit" data-act="sitz-tisch-konfig" data-index="' + ti + '" ' +
-          'data-tisch-drag="' + ti + '" data-tisch-drop="' + ti + '" draggable="true" ' +
-          'data-label="' + A.esc(namen.length ? namen.join(' · ') : 'Leerer Tisch') + '" style="' + style + '">' +
+        return '<button class="sitz-tisch-edit sitz-frei-tisch" data-act="sitz-tisch-konfig" data-index="' + ti + '" data-tisch-frei="' + ti + '" ' +
+          'data-x="' + it.x + '" data-y="' + it.y + '" style="' + style + '">' +
           '<span class="sitz-tisch-griff" aria-hidden="true">⠿</span>' +
           '<div class="sitz-tisch-namen">' + (namen.length ? A.esc(namen.join(' · ')) : '<span class="leer">freier Tisch</span>') + '</div>' +
           '<span class="sitz-tisch-groesse">' + size + (size === 1 ? ' Platz' : ' Plätze') + '</span>' +
@@ -10407,14 +10450,20 @@ VIEWS.sitzplan = {
           'data-tisch="' + ti + '" data-platz="' + si + '" data-sitz-drag="' + key + '" data-sitz-drop="' + key + '" draggable="true">' +
           (s ? A.esc(A.susKurz(s)) : 'frei') + '</button>';
       }).join('');
-      return '<div class="sitz-tisch" style="' + style + '"><div class="sitz-tisch-sitze">' + sitze + '</div></div>';
+      return '<div class="sitz-tisch sitz-frei-tisch" style="' + style + '"><div class="sitz-tisch-sitze">' + sitze + '</div></div>';
     }).join('');
 
-    var gridMin = Math.max(0, Math.round(plan.tischeProReihe * 155 + Math.max(0, plan.tischeProReihe - 1) * 20));
-    var hinweis = layout
-      ? 'Tisch antippen, um die Anzahl der Plätze festzulegen. Am Griff ziehen, um ganze Tische zu verschieben.'
-      : 'Schüler:innen per Drag & Drop verschieben oder nacheinander zwei Plätze antippen, um sie zu tauschen. Auf dem Handy kannst du den Plan horizontal schieben.';
+    var ohne = (plan.ohnePlatz || []).map(function (id) { return A.byId('SuS', id); }).filter(Boolean);
+    var pool = layout ? '' : '<div class="sitz-pool" data-sitz-drop="pool"><div class="sitz-pool-titel">Ohne Platz' + (ohne.length ? ' (' + ohne.length + ')' : '') + '</div>' +
+      (ohne.length ? '<div class="sitz-pool-chips">' + ohne.map(function (s) {
+        var key = 'pool:' + s.id;
+        return '<button class="sitz-pool-chip' + (ui.sitzAuswahl === key ? ' selected' : '') + '" data-act="sitz-pool" data-sus="' + s.id + '" data-sitz-drag="' + key + '" draggable="true">' + A.esc(A.susKurz(s)) + '</button>';
+      }).join('') + '</div><div class="sitz-pool-hint">Antippen und dann einen Platz antippen – oder auf einen Platz ziehen.</div>'
+      : '<div class="sitz-pool-hint">Alle sitzen. Ziehe ein Kind hierher, um es vom Platz zu nehmen.</div>') + '</div>';
 
+    var hinweis = layout
+      ? 'Tische frei mit Maus oder Finger verschieben. Antippen ändert die Zahl der Plätze oder löscht den Tisch.'
+      : 'Schüler:innen per Drag & Drop verschieben oder nacheinander zwei Plätze antippen, um sie zu tauschen.';
     var vorne = '<div class="sitz-front-marker' + (perspektive === 'pult' ? ' unten' : '') + '"><div class="sitz-tafel">' +
       (perspektive === 'pult' ? 'Pult / vorne' : 'Tafel / vorne') + '</div></div>';
     var regeln = sitzRegelnFuer(k.id);
@@ -10428,16 +10477,20 @@ VIEWS.sitzplan = {
         '</div></div>' +
         (perspektive === 'raum' ? vorne : '') +
         '<div class="sitz-layout-hinweis">' + hinweis + '</div>' +
-        '<div class="sitz-scroll"><div class="sitz-tisch-grid" style="--tische-pro-reihe:' + plan.tischeProReihe + ';min-width:' + gridMin + 'px">' +
+        (layout ? '<div class="sitz-layout-leiste"><button class="btn small" data-act="sitz-tisch-neu" data-klasse="' + k.id + '" data-groesse="2">＋ 2er-Tisch</button>' +
+          '<button class="btn small" data-act="sitz-tisch-neu" data-klasse="' + k.id + '" data-groesse="1">＋ Einzeltisch</button>' +
+          '<button class="btn small" data-act="sitz-tisch-neu" data-klasse="' + k.id + '" data-groesse="4">＋ 4er-Tisch</button>' +
+          '<button class="btn small" data-act="sitz-alle-leeren" data-klasse="' + k.id + '">Alle Namen herausnehmen</button></div>' : '') +
+        '<div class="sitz-scroll"><div class="sitz-tisch-grid sitz-frei' + (layout ? ' layout' : '') + '" style="width:' + canvasW + 'px;height:' + canvasH + 'px;--sw:' + SW + 'px;--rh:' + RH + 'px">' +
           tische + '</div></div>' +
-        (perspektive === 'pult' ? vorne : '') +
+        (perspektive === 'pult' ? vorne : '') + pool +
       '</div>') +
       '<div class="btn-row"><button class="btn' + (layout ? ' sitz-mode-on' : '') + '" data-act="sitz-layout-toggle" data-klasse="' + k.id + '">' +
         (layout ? '✓ Layout fertig' : 'Tische anordnen') + '</button>' +
       '<button class="btn" data-act="sitzplan-mischen" data-klasse="' + k.id + '">Zufällig mischen</button></div>' +
       '<div class="btn-row"><button class="btn" data-act="sitzregeln" data-klasse="' + k.id + '">Regeln</button>' +
       '<button class="btn primary" data-act="sitzplan-vorschlaege" data-klasse="' + k.id + '">Sitzplan vorschlagen</button></div>' +
-      '<div class="btn-row"><button class="btn" data-act="sitzplan-spalten" data-klasse="' + k.id + '">Tische pro Reihe</button>' +
+      '<div class="btn-row"><button class="btn" data-act="sitzplan-spalten" data-klasse="' + k.id + '">In gerade Reihen ordnen</button>' +
       '<button class="btn" data-act="sitzplan-pdf" data-klasse="' + k.id + '">PDF erstellen</button></div>';
   }
 };
@@ -12976,7 +13029,29 @@ ACT['sitz-tisch-konfig'] = function (el) {
 
 ACT['sitz-tisch-neu'] = function (el) {
   if (!ui.sitzLayout) return;
-  sitzTischDialog(currentView().p.id, A.num(el.getAttribute('data-index'), -1), true);
+  var klasseId = el.getAttribute('data-klasse') || currentView().p.id, n = Math.max(1, A.num(el.getAttribute('data-groesse'), 2));
+  var plan = sitzPlanFlex(klasseId), pos = sitzFreiePosition_(plan.items), seats = [];
+  for (var i = 0; i < n; i++) seats.push('');
+  plan.items.push({ type: 'table', size: n, seats: seats, x: pos.x, y: pos.y });
+  setSitzPlanFlex(klasseId, plan); render();
+  window.toast('Neuer Tisch – an die richtige Stelle ziehen');
+};
+ACT['sitz-alle-leeren'] = function (el) {
+  var klasseId = el.getAttribute('data-klasse') || currentView().p.id, plan = sitzPlanFlex(klasseId);
+  plan.items.forEach(function (it) { if (it && it.type === 'table') it.seats = it.seats.map(function () { return ''; }); });
+  setSitzPlanFlex(klasseId, plan); ui.sitzAuswahl = null; render();
+  window.toast('Alle stehen jetzt unter „Ohne Platz“. Nach „Layout fertig“ wieder verteilen oder „Zufällig mischen“.');
+};
+function sitzSetzeAusPool_(klasseId, susId, key) {
+  var z = sitzKeyLesen(key), plan = sitzPlanFlex(klasseId); if (!z) return false;
+  var t = plan.items[z.tisch]; if (!t || t.type !== 'table' || z.platz >= t.size) return false;
+  plan.items.forEach(function (it) { if (it && it.type === 'table') it.seats = it.seats.map(function (x) { return x === susId ? '' : x; }); });
+  t.seats[z.platz] = susId; setSitzPlanFlex(klasseId, plan); ui.sitzAuswahl = null; return true;
+}
+ACT['sitz-pool'] = function (el) {
+  var id = el.getAttribute('data-sus'), key = 'pool:' + id, p = currentView().p;
+  if (ui.sitzAuswahl && sitzKeyLesen(ui.sitzAuswahl)) { sitzSetzeAusPool_(p.id, id, ui.sitzAuswahl); render(); return; }
+  ui.sitzAuswahl = ui.sitzAuswahl === key ? null : key; render();
 };
 
 ACT['sitzplatz'] = function (el) {
@@ -12987,6 +13062,7 @@ ACT['sitzplatz'] = function (el) {
   var key = sitzKey(tisch, platz);
   var plan = sitzPlanFlex(p.id);
   if (!plan.items[tisch] || plan.items[tisch].type !== 'table' || platz >= plan.items[tisch].size) return;
+  if (ui.sitzAuswahl && String(ui.sitzAuswahl).indexOf('pool:') === 0) { sitzSetzeAusPool_(p.id, String(ui.sitzAuswahl).slice(5), key); render(); return; }
 
   if (ui.sitzAuswahl === null || ui.sitzAuswahl === undefined) {
     ui.sitzAuswahl = key;
@@ -13020,7 +13096,7 @@ ACT['sitzplan-mischen'] = function (el) {
   plan.items.forEach(function (it) {
     if (it && it.type === 'table') it.seats.forEach(function (id) { if (id) ids.push(id); });
   });
-  ids = mischen(ids);
+  ids = mischen(ids.concat(plan.ohnePlatz || []));
   var pos = 0;
   plan.items.forEach(function (it) {
     if (!it || it.type !== 'table') return;
@@ -13035,12 +13111,16 @@ ACT['sitzplan-spalten'] = function (el) {
   var klasseId = el.getAttribute('data-klasse') || currentView().p.id;
   var plan = sitzPlanFlex(klasseId);
   Modal.form({
-    title: 'Tische pro Reihe',
+    title: 'In gerade Reihen ordnen',
+    hinweis: 'Ordnet alle Tische neu in gleich lange Reihen. Deine freie Anordnung geht dabei verloren, die Sitzordnung bleibt.',
     fields: [{ key: 'tische', label: 'Tischblöcke pro Reihe', type: 'select', value: String(plan.tischeProReihe),
-      options: [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return { value: String(n), label: n + (n === 1 ? ' Tischblock' : ' Tischblöcke') }; }),
-      hint: 'Große 3er-/4er-Reihen können mehr Breite einnehmen. Der Sitzplan lässt sich dann horizontal scrollen.' }],
+      options: [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return { value: String(n), label: n + (n === 1 ? ' Tischblock' : ' Tischblöcke') }; }) }],
+    saveLabel: 'Neu ordnen',
     onSave: function (v) {
       plan.tischeProReihe = Math.max(1, Math.min(8, A.num(v.tische, 3)));
+      plan.items = plan.items.filter(function (it) { return it && it.type === 'table'; });
+      plan.items.forEach(function (it) { it.x = null; it.y = null; });
+      sitzRasterPositionen_(plan.items, plan.tischeProReihe, false);
       setSitzPlanFlex(klasseId, plan);
       ui.sitzAuswahl = null;
     },
@@ -13174,26 +13254,19 @@ function sitzplanPdfBlob_(klasseId) {
   var availableW = W - 2 * marginX;
   var colW = (availableW - (cols - 1) * gapX) / cols;
 
-  var placed = [], row = 0, col = 0;
-  (plan.items || []).forEach(function (it) {
-    if (!it || it.type !== 'table') {
-      col += 1;
-      if (col >= cols) { row++; col = 0; }
-      return;
-    }
-    var size = Math.max(1, A.num(it.size, 2));
-    var span = Math.max(1, Math.min(cols, Math.ceil(size / 2)));
-    if (col + span > cols) { row++; col = 0; }
-    placed.push({ item: it, row: row, col: col, span: span, size: size });
-    col += span;
-    if (col >= cols) { row++; col = 0; }
-  });
-  var rows = placed.length ? Math.max.apply(null, placed.map(function (p) { return p.row; })) + 1 : 1;
+  /* V120: freie Positionen – maßstabsgerecht auf die Seite skaliert */
+  var tabs = (plan.items || []).filter(function (it) { return it && it.type === 'table'; });
+  var uW = 1, uH = 1;
+  tabs.forEach(function (it) { uW = Math.max(uW, it.x + it.size); uH = Math.max(uH, it.y + 1); });
   var availableH = Math.max(90, gridTop - gridBottom);
-  var tableH = Math.min(82, (availableH - (rows - 1) * gapY) / rows);
-  if (tableH < 42) { gapY = 7; tableH = Math.max(34, (availableH - (rows - 1) * gapY) / rows); }
-  var gridHeight = rows * tableH + (rows - 1) * gapY;
+  var unitX = Math.min(availableW / uW, 62), unitY = Math.min(availableH / uH, 92);
+  var tableH = Math.max(30, unitY - Math.min(15, unitY * 0.18));
+  var gridW = uW * unitX, gridHeight = uH * unitY - (unitY - tableH);
+  var offX = marginX + (availableW - gridW) / 2;
   var actualGridBottom = gridTop - gridHeight;
+  var placed = tabs.map(function (it) {
+    return { item: it, size: it.size, x: offX + it.x * unitX, w: it.size * unitX - Math.min(8, unitX * 0.12), yTop: gridTop - it.y * unitY };
+  });
 
   var cmd = '';
   cmd += pdfTextCmd_(title, W / 2, top, 17, 'center');
@@ -13209,10 +13282,9 @@ function sitzplanPdfBlob_(klasseId) {
   else frontMark(Math.max(34, actualGridBottom - 12));
 
   placed.forEach(function (p) {
-    var w = p.span * colW + (p.span - 1) * gapX;
-    var x = marginX + p.col * (colW + gapX);
-    var yTop = gridTop - p.row * (tableH + gapY);
-    var y = yTop - tableH;
+    var w = p.w;
+    var x = p.x;
+    var y = p.yTop - tableH;
 
     if (perspektive === 'pult') {
       x = marginX + availableW - (x - marginX) - w;
@@ -15393,6 +15465,9 @@ function sitzDropMarkieren(ziel) {
 }
 
 function sitzVerschiebeStudent(vonKey, nachKey) {
+  var kid = currentView().p.id;
+  if (String(vonKey).indexOf('pool:') === 0) { return nachKey === 'pool' ? false : sitzSetzeAusPool_(kid, String(vonKey).slice(5), nachKey); }
+  if (nachKey === 'pool') { var vv = sitzKeyLesen(vonKey), pl = sitzPlanFlex(kid); if (!vv || !pl.items[vv.tisch]) return false; pl.items[vv.tisch].seats[vv.platz] = ''; setSitzPlanFlex(kid, pl); ui.sitzAuswahl = null; return true; }
   var von = sitzKeyLesen(vonKey), nach = sitzKeyLesen(nachKey);
   if (!von || !nach) return false;
   var klasseId = currentView().p.id;
@@ -15428,7 +15503,7 @@ function sitzDragInfo(el) {
   }
   if (!ui.sitzLayout && el.hasAttribute('data-sitz-drag')) {
     var key = el.getAttribute('data-sitz-drag') || '';
-    return sitzKeyLesen(key) ? { mode: 'student', value: key } : null;
+    return (sitzKeyLesen(key) || key.indexOf('pool:') === 0) ? { mode: 'student', value: key } : null;
   }
   return null;
 }
@@ -15483,6 +15558,41 @@ main.addEventListener('drop', function (e) {
     if (sitzVerschiebeStudent(info.value, nachSitz)) render();
   }
 });
+
+/* V120: Tische im Layout-Modus frei ziehen (Maus und Finger). Kurzes Tippen öffnet weiterhin den Tisch-Dialog. */
+var sitzFrei = null;
+main.addEventListener('pointerdown', function (e) {
+  if (!ui.sitzLayout || e.button !== 0) return;
+  var el = e.target.closest('[data-tisch-frei]'); if (!el) return;
+  var grid = el.closest('.sitz-frei'); if (!grid) return;
+  var cs = getComputedStyle(grid);
+  sitzFrei = { id: e.pointerId, el: el, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, zieht: false,
+    sw: parseFloat(cs.getPropertyValue('--sw')) || 74, rh: parseFloat(cs.getPropertyValue('--rh')) || 98,
+    pult: !!grid.closest('.sitz-perspektive-pult'), x0: A.num(el.getAttribute('data-x'), 0), y0: A.num(el.getAttribute('data-y'), 0) };
+  try { el.setPointerCapture(e.pointerId); } catch (err) {}
+});
+main.addEventListener('pointermove', function (e) {
+  if (!sitzFrei || sitzFrei.id !== e.pointerId) return;
+  var dx = e.clientX - sitzFrei.sx, dy = e.clientY - sitzFrei.sy;
+  if (!sitzFrei.zieht && Math.abs(dx) + Math.abs(dy) < 6) return;
+  sitzFrei.zieht = true; sitzFrei.el.classList.add('zieht'); e.preventDefault();
+  if (sitzFrei.pult) { dx = -dx; dy = -dy; }
+  var nx = Math.max(0, Math.round((sitzFrei.x0 + dx / sitzFrei.sw) * 2) / 2), ny = Math.max(0, Math.round((sitzFrei.y0 + dy / sitzFrei.rh) * 2) / 2);
+  sitzFrei.nx = nx; sitzFrei.ny = ny;
+  sitzFrei.el.style.left = Math.round(nx * sitzFrei.sw) + 'px'; sitzFrei.el.style.top = Math.round(ny * sitzFrei.rh) + 'px';
+}, { passive: false });
+function sitzFreiEnde(e) {
+  if (!sitzFrei || sitzFrei.id !== e.pointerId) return;
+  var f = sitzFrei; sitzFrei = null;
+  if (!f.zieht) return;
+  sitzDragClickBlock = Date.now() + 450;
+  var ti = A.num(f.el.getAttribute('data-tisch-frei'), -1), kid = currentView().p.id, plan = sitzPlanFlex(kid);
+  if (ti < 0 || !plan.items[ti] || f.nx === undefined) { render(); return; }
+  plan.items[ti].x = f.nx; plan.items[ti].y = f.ny;
+  setSitzPlanFlex(kid, plan); render();
+}
+main.addEventListener('pointerup', sitzFreiEnde);
+main.addEventListener('pointercancel', function (e) { if (sitzFrei && sitzFrei.id === e.pointerId) { sitzFrei = null; render(); } });
 
 var sitzPointer = null;
 function sitzPointerAufraeumen() {
