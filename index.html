@@ -1782,7 +1782,7 @@ button.week-cell { cursor: pointer; font: inherit; }
 .sitz-frei > .sitz-frei-tisch { position: absolute; box-sizing: border-box; height: calc(var(--rh) - 14px); margin: 0; }
 .sitz-frei > .sitz-tisch.sitz-frei-tisch { padding: 6px; }
 .sitz-frei .sitz-tisch-sitze { grid-template-columns: repeat(var(--sitzanzahl, 2), minmax(0, 1fr)); }
-.sitz-frei .sitzplatz { min-height: 0; height: calc(var(--rh) - 40px); display: flex; align-items: center; justify-content: center; }
+.sitz-frei .sitzplatz { min-height: 0; height: calc(var(--rh) - 40px); display: flex; align-items: center; justify-content: center; font-size: 11.5px; overflow-wrap: normal; padding: 4px 2px; }
 .sitz-frei.layout > .sitz-frei-tisch { touch-action: none; cursor: grab; padding: 20px 6px 6px; font-size: 12px; overflow: hidden; }
 .sitz-frei.layout > .sitz-frei-tisch.zieht { opacity: .85; box-shadow: 0 10px 28px rgba(0,0,0,.18); z-index: 5; cursor: grabbing; }
 .sitz-layout-leiste { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; }
@@ -3699,7 +3699,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V120';
+var APP_VERSION = 'V121';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -7781,7 +7781,7 @@ function sitzPlanDoppeltische(plan) {
    (x = Platzbreiten von links, y = Reihen von vorne). Alte Pläne ohne Positionen werden aus dem
    bisherigen Reihen-Raster umgerechnet. „bekannt“ merkt sich, wer schon eingeplant war – nur wirklich
    neue Schüler:innen werden automatisch auf freie Plätze gesetzt, alle anderen dürfen „ohne Platz“ sein. */
-var SITZ_SPALTE_ = 2.6;
+var SITZ_SPALTE_ = 2.5;
 function sitzPosZahl_(v) { var n = Number(v); return isFinite(n) ? Math.max(0, Math.round(n * 2) / 2) : null; }
 function sitzRasterPositionen_(items, tpr, nurFehlende) {
   tpr = Math.max(1, Math.min(8, Math.round(tpr || 3)));
@@ -7795,7 +7795,7 @@ function sitzRasterPositionen_(items, tpr, nurFehlende) {
     var size = Math.max(1, it.size || 2), span = Math.max(1, Math.min(tpr, Math.ceil(size / 2)));
     if (nurFehlende && it.x !== null && it.x !== undefined && it.y !== null && it.y !== undefined) return;
     if (col + span > tpr) { row++; col = 0; }
-    var breite = span * SITZ_SPALTE_ - 0.6;
+    var breite = span * SITZ_SPALTE_ - 0.5;
     it.x = Math.max(0, Math.round((col * SITZ_SPALTE_ + (breite - size) / 2) * 2) / 2);
     it.y = startY + row;
     col += span; if (col >= tpr) { row++; col = 0; }
@@ -7881,10 +7881,21 @@ function sitzPlanFlex(klasseId) {
     gesehen[id] = true;
   });
   plan.ohnePlatz = aktuell.filter(function (id) { return !gesehen[id]; });
+  var mx = Infinity, my = Infinity;
+  plan.items.forEach(function (it) { if (it && it.type === 'table') { mx = Math.min(mx, it.x); my = Math.min(my, it.y); } });
+  if (isFinite(mx) && isFinite(my) && (mx > 0 || my > 0)) plan.items.forEach(function (it) { if (it && it.type === 'table') { it.x -= mx; it.y -= my; } });
   return plan;
 }
 
 function setSitzPlanFlex(klasseId, plan) {
+  /* V121: Ganzen Plan an den Rand rücken (kleinstes x und y = 0), damit nichts verschoben wirkt. */
+  var minX = Infinity, minY = Infinity;
+  (plan.items || []).forEach(function (it) { if (it && it.type === 'table') { var x = sitzPosZahl_(it.x), y = sitzPosZahl_(it.y); if (x !== null) minX = Math.min(minX, x); if (y !== null) minY = Math.min(minY, y); } });
+  if (isFinite(minX) || isFinite(minY)) (plan.items || []).forEach(function (it) {
+    if (!it || it.type !== 'table') return;
+    if (isFinite(minX) && sitzPosZahl_(it.x) !== null) it.x = sitzPosZahl_(it.x) - minX;
+    if (isFinite(minY) && sitzPosZahl_(it.y) !== null) it.y = sitzPosZahl_(it.y) - minY;
+  });
   var alle = A.clone(A.cfg('sitzplaene') || {});
   alle[klasseId] = {
     version: 6,
@@ -13259,8 +13270,10 @@ function sitzplanPdfBlob_(klasseId) {
   var uW = 1, uH = 1;
   tabs.forEach(function (it) { uW = Math.max(uW, it.x + it.size); uH = Math.max(uH, it.y + 1); });
   var availableH = Math.max(90, gridTop - gridBottom);
-  var unitX = Math.min(availableW / uW, 62), unitY = Math.min(availableH / uH, 92);
-  var tableH = Math.max(30, unitY - Math.min(15, unitY * 0.18));
+  /* Ein Platz bleibt etwa so hoch wie breit – keine langgezogenen Kästen */
+  var unitX = Math.min(availableW / uW, 80), unitY = Math.min(availableH / uH, unitX * 1.05 + 14, 96);
+  unitX = Math.min(unitX, (unitY - 14) / 0.75);
+  var tableH = Math.max(30, unitY - Math.min(16, unitY * 0.2));
   var gridW = uW * unitX, gridHeight = uH * unitY - (unitY - tableH);
   var offX = marginX + (availableW - gridW) / 2;
   var actualGridBottom = gridTop - gridHeight;
