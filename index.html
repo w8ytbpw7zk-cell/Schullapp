@@ -3682,7 +3682,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V114';
+var APP_VERSION = 'V118';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -3791,6 +3791,8 @@ var DEFAULT_CFG = {
      0 schaltet den Hinweis ab. */
   strafarbeitAb: 5,
   elternNachrichtAb: 5,
+  /* V116: Lob-Vorschläge pro Kind höchstens alle X Wochen (0 = keine Lob-Vorschläge). */
+  lobAbstandWochen: 10,
   elternNachrichtTon: 'freundlich',
   /* Merkt sich je Kurs, Kind und Anlass den zuletzt gezeigten Eltern-Hinweis (5/10/15 …). */
   elternHinweise: {},
@@ -4438,7 +4440,7 @@ var Store = {
 /* Beim Verlassen/Ausblenden der App sofort alles Vorgemerkte wegschreiben. */
 try {
   global.addEventListener('pagehide', function () { Store.sichern(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) Store.sichern(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { Store.sichern(); try { if (global.A && A.Sync) A.Sync.abschiedSenden(); } catch (e) {} } });
 } catch (e) {}
 
 /* ---------------------------------------------------------------- Datenbestand */
@@ -5609,6 +5611,37 @@ var Sync = {
     if (typeof global.onSyncChange === 'function') global.onSyncChange(this.status);
   },
 
+  /* V117: Beim Wegwischen / App-Wechsel noch schnell senden. keepalive lässt die Anfrage weiterlaufen,
+     auch wenn iOS die Seite einfriert. Kommt keine Antwort mehr an, bleibt alles in der Warteschlange
+     und wird beim nächsten Öffnen erneut gesendet (der Server überschreibt dann nur mit demselben Stand). */
+  /* V118: Netz hat sich evtl. geändert → Erreichbarkeit neu prüfen (von außerhalb aufrufbar). */
+  netzVergessen: function () { ERREICHBAR_.zeit = 0; },
+
+  abschiedSenden: function () {
+    var self = this;
+    if (!this.configured() || Krypto.gesperrt || !this.pendingCount()) return;
+    if (!CONN.url || /script\.google\.com/i.test(CONN.url) || typeof fetch !== 'function') return;
+    var ops = {}, snapshot = {}, keys = [];
+    Object.keys(QUEUE).forEach(function (k) {
+      var json = JSON.stringify(QUEUE[k]);
+      if (self._abgelehnt[k] === json) return;
+      keys.push(k); snapshot[k] = json;
+      var t = k.slice(0, k.indexOf(':'));
+      (ops[t] || (ops[t] = [])).push(JSON.parse(json));
+    });
+    if (!keys.length) return;
+    var body = JSON.stringify({ action: 'push', session: CONN.sessionToken, ops: Object.keys(ops).map(function (t) { return { table: t, records: ops[t] }; }) });
+    if (body.length > 60000) return; /* keepalive erlaubt nur ca. 64 KB */
+    try {
+      fetch(CONN.url, { method: 'POST', mode: 'cors', keepalive: true, cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+        .then(function (r) { return r.json(); }).then(function (res) {
+          if (!res || !res.ok) return;
+          keys.forEach(function (k) { if (QUEUE[k] && JSON.stringify(QUEUE[k]) === snapshot[k]) delete QUEUE[k]; });
+          saveLocal([], true); self.update();
+        }).catch(function () {});
+    } catch (e) {}
+  },
+
   schedule: function () {
     var self = this;
     this.update();
@@ -5625,6 +5658,11 @@ var Sync = {
 
     /* Läuft bereits eine Übertragung, warten weitere Änderungen auf dieselbe
        Übertragung und werden direkt danach nachgeschoben. */
+    /* V116: Hängt eine Übertragung (z. B. weil iOS die App im Hintergrund eingefroren hat),
+       wird sie nach 40 s verworfen und neu gestartet – die Änderungen liegen ja noch in der Warteschlange. */
+    if (this._flushPromise && Date.now() - (this._flushStart || 0) > 40000) {
+      this._flushPromise = null; this.status = 'idle'; ERREICHBAR_.zeit = 0;
+    }
     if (this._flushPromise) {
       return this._flushPromise.then(function () {
         return self.pendingCount() ? self.flush(silent) : true;
@@ -5654,7 +5692,8 @@ var Sync = {
     this.status = 'busy';
     this.update();
 
-    this._flushPromise = serverErreichbar_().then(function () { return apiCall('push', { ops: opList }); }).then(function (res) {
+    this._flushStart = Date.now();
+    var dieserFlush = this._flushPromise = serverErreichbar_().then(function () { return apiCall('push', { ops: opList }); }).then(function (res) {
       if (!res) throw new Error('Unbekannter Fehler');
       var okTabellen = null;
       if (!res.ok) {
@@ -5684,6 +5723,8 @@ var Sync = {
 
       self.lastError = '';
       self.netzFehler = false;
+      self._fehlversuche = 0;
+      clearTimeout(self._retryTimer);
       self.status = self.pendingCount() ? 'pending' : 'ok';
       self.update();
       return true;
@@ -5695,10 +5736,17 @@ var Sync = {
       self.lastError = netz ? 'Server gerade nicht erreichbar – Änderungen warten auf dem Gerät und werden automatisch nachgesendet' : roh;
       self.status = 'err';
       self.update();
+      /* V117: Netzfehler → schnell erneut versuchen (3 s, 6 s, 12 s, dann alle 20 s), solange die App offen ist. */
+      if (netz) {
+        self._fehlversuche = (self._fehlversuche || 0) + 1;
+        var warteMs = Math.min(3000 * Math.pow(2, self._fehlversuche - 1), 20000);
+        clearTimeout(self._retryTimer);
+        self._retryTimer = setTimeout(function () { if (!document.hidden && self.pendingCount()) { ERREICHBAR_.zeit = 0; self.flush(true); } }, warteMs);
+      }
       if (!silent && !netz && typeof global.toast === 'function') global.toast('Nicht gespeichert: ' + self.lastError, true);
       return false;
     }).then(function (result) {
-      self._flushPromise = null;
+      if (self._flushPromise === dieserFlush) self._flushPromise = null;
       if (self.pendingCount() && result) {
         clearTimeout(self._timer);
         self._timer = setTimeout(function () { self.flush(true); }, 80);
@@ -5720,6 +5768,9 @@ var Sync = {
     if (!this.configured()) return Promise.reject(new Error('Nicht angemeldet.'));
     if (Krypto.gesperrt) return Promise.resolve(null);
 
+    if (this._pullPromise && Date.now() - (this._pullStart || 0) > 135000) {
+      this._pullPromise = null; this.status = 'idle'; ERREICHBAR_.zeit = 0;
+    }
     if (this._pullPromise) {
       var laufend = this._pullPromise;
       if (!opts.full) return laufend;
@@ -5795,13 +5846,14 @@ var Sync = {
       self.update();
       throw new Error(self.lastError);
     }).then(function (v) {
-      self._pullPromise = null;
+      if (self._pullPromise === p) self._pullPromise = null;
       return v;
     }, function (e) {
-      self._pullPromise = null;
+      if (self._pullPromise === p) self._pullPromise = null;
       throw e;
     });
 
+    this._pullStart = Date.now();
     this._pullPromise = p;
     return p;
   },
@@ -8727,13 +8779,25 @@ function susTimelineHTML_(susId,filter){var arr=susTimeline_(susId),f=filter||'a
 function susLastSeenMap_(){var x=A.cfg('susLastSeen');return x&&typeof x==='object'?A.clone(x):{};}
 function susSeitLetztemHTML_(susId){var seen=susLastSeenMap_()[susId]||'',all=susTimeline_(susId),neu=seen?all.filter(function(x){return String(x.sort||'')>seen;}):[],c={beobachtung:0,eltern:0,leistung:0,organisation:0,foerderziel:0};neu.forEach(function(x){if(c[x.gruppe]!==undefined)c[x.gruppe]++;});var chips=[];[['beobachtung','Beobachtungen'],['leistung','Leistung/Mitarbeit'],['organisation','Organisation'],['eltern','Eltern'],['foerderziel','Förderziele']].forEach(function(x){if(c[x[0]])chips.push('<span>+'+c[x[0]]+' '+x[1]+'</span>');});return '<div class="timeline-since"><b>'+(seen?('Seit letztem Mal'+(neu.length?' · '+neu.length+' neu':' · nichts Neues')):'Seit letztem Mal')+'</b><p>'+(seen?('Vergleich seit '+A.fmtDateShort(String(seen).slice(0,10))):'Noch kein Vergleichspunkt. Markiere den aktuellen Stand einmal als gesehen.')+'</p>'+(chips.length?'<div class="since-counts">'+chips.join('')+'</div>':'')+'<button class="btn small" style="margin-top:9px" data-act="sus-mark-seen" data-sus="'+susId+'">Aktuellen Stand als gesehen markieren</button></div>';}
 
+/* V116: Lob-Vorschläge deutlich seltener. Pro KIND (nicht pro Kurs) höchstens alle X Wochen.
+   Gesperrt wird ab der letzten Lob-Nachricht, dem letzten Gespräch ODER dem letzten „Nicht nötig“ –
+   egal in welchem Fach. Vorher erzeugte jeder neue Mitarbeitseintrag einen neuen Vorschlag. */
+function lobAbstandTage_(){var w=A.num(A.cfg('lobAbstandWochen'),10);return w>0?Math.round(w*7):0;}
+function lobGesperrt_(susId){
+  var tage=lobAbstandTage_();if(!tage)return true;
+  var grenze=A.addDays(A.todayISO(),-tage);
+  if(elternVerlauf_().some(function(x){return x.susId===susId&&x.typ==='positiv'&&String(x.zeit||'').slice(0,10)>=grenze;}))return true;
+  var v=elternVorgaenge_();
+  return Object.keys(v).some(function(k){var r=v[k];return r&&r.typ==='positiv'&&r.susId===susId&&(r.status==='verworfen'||r.status==='verschickt'||r.status==='besprochen')&&String(r.zeit||'').slice(0,10)>=grenze;});
+}
 function positiveMitarbeitHinweis_(kursId,susId){
+  if(lobGesperrt_(susId))return null;
   var rows=A.mitarbeitWerte(kursId,susId).slice().sort(function(a,b){var x=String(a.datum||'')+'|'+String(a.stunde||''),y=String(b.datum||'')+'|'+String(b.stunde||'');return x.localeCompare(y);});
   var vals=rows.map(function(r){return Number(r.wert);}).filter(function(v){return isFinite(v);});
-  if(vals.length<4)return null;
-  var last4=vals.slice(-4),avg4=last4.reduce(function(a,b){return a+b;},0)/4,posCount=last4.filter(function(v){return v>=1;}).length;
+  if(vals.length<6)return null;
+  var last6=vals.slice(-6),avg6=last6.reduce(function(a,b){return a+b;},0)/6,posCount=last6.filter(function(v){return v>=1;}).length;
   var signal='';
-  if(avg4>=1&&posCount>=3)signal='mitarbeit_stark';
+  if(avg6>=1&&posCount>=5)signal='mitarbeit_stark';
   if(vals.length>=6){var l3=vals.slice(-3),p3=vals.slice(-6,-3),la=l3.reduce(function(a,b){return a+b;},0)/3,pa=p3.reduce(function(a,b){return a+b;},0)/3;if(la>=.67&&la-pa>=.85)signal='mitarbeit_verbessert';}
   if(!signal)return null;
   var last=rows[rows.length-1],signature=signal+'|'+String(last&&last.datum||'')+'|'+String(last&&last.stunde||'')+'|'+rows.length;
@@ -8747,6 +8811,7 @@ function positiveMitarbeitHinweis_(kursId,susId){
 }
 /* V107: weitere Anlässe für Lob – lange nichts vergessen (nach früherem Vergessen) und deutlich bessere Arbeit. */
 function positivOffen_(h){
+  if(lobGesperrt_(h.susId))return null;
   var recent=elternVerlauf_().some(function(x){if(x.susId!==h.susId||x.kursId!==h.kursId||x.typ!=='positiv')return false;var d=String(x.zeit||'').slice(0,10);return d&&d>=A.addDays(A.todayISO(),-21);});
   if(recent)return null;
   var rec=elternVorgaenge_()[elternVorgangKey_(h)];
@@ -8781,7 +8846,7 @@ function positivText_(h){
     :h.signal==='note_verbessert'?'Deutlich bessere Note'+(h.titel?' in „'+h.titel+'“':'')
     :'Mitarbeit zuletzt besonders zuverlässig und engagiert';
 }
-function positiveHinweiseFuerSus_(susId){var s=A.byId('SuS',susId),out=[];if(!s)return out;A.kurseDerKlasse(s.klasseId).forEach(function(k){var h=positiveMitarbeitHinweis_(k.id,susId)||positiveNoteHinweis_(k.id,susId)||positiveZuverlaessigHinweis_(k.id,susId);if(h)out.push(h);});return out;}
+function positiveHinweiseFuerSus_(susId){var s=A.byId('SuS',susId),out=[];if(!s)return out;A.kurseDerKlasse(s.klasseId).forEach(function(k){if(out.length)return;var h=positiveMitarbeitHinweis_(k.id,susId)||positiveNoteHinweis_(k.id,susId)||positiveZuverlaessigHinweis_(k.id,susId);if(h)out.push(h);});return out;}
 
 function elternVorgangKey_(h) {
   if(h&&h.typ==='vergessen')return [h.kursId||'',h.susId||'',h.punkt||'',h.anzahl||0].join('|');
@@ -8820,7 +8885,7 @@ function elternInbox_(){
     A.kurseDerKlasse(sus.klasseId).forEach(function(kurs){
       var bil=A.checkBilanzSus(kurs.id,sus.id);
       Object.keys(bil).forEach(function(p){var h=elternAktuellerVorgang_(kurs.id,sus.id,p);if(h)out.push(h);});
-      var pos=positiveMitarbeitHinweis_(kurs.id,sus.id);if(pos)out.push(pos);
+      var pos=positiveMitarbeitHinweis_(kurs.id,sus.id);if(pos&&!out.some(function(x){return x.typ==='positiv'&&x.susId===sus.id;}))out.push(pos);
     });
   });
   return out.sort(function(a,b){if(a.typ==='positiv'&&b.typ!=='positiv')return 1;if(b.typ==='positiv'&&a.typ!=='positiv')return -1;return (b.anzahl||0)-(a.anzahl||0);});
@@ -10498,13 +10563,17 @@ function craftTagLinks_(datum,kurs,von,bis){
 }
 /* V87: Spalte „Sonstiges“ (z. B. „HA: Akk.“, „Merkblatt“) */
 function craftTagSonstiges_(datum,kurs){
+  /* V115: liest „Sonstiges“ (alt) und die neuen Spalten „HA“ und „Mitbringen / Hinweis“. Einträge aus „HA“ bekommen „HA: “ davor. */
   var cache=craftPlanCache_(),md=VORSCHAU_AKTIV?craftDemoTag_(datum):(cache.tage&&cache.tage[datum]&&cache.tage[datum].md);
   if(!md||!kurs)return [];
-  var t=craftTabellen_(md).filter(function(t){return t.kopf.some(function(h){return /stunde/i.test(h);})&&t.kopf.some(function(h){return /sonstig/i.test(h);});})[0];
+  var istHa=function(h){return /^\s*(ha|hausaufgaben?)\s*$/i.test(h);},istSonst=function(h){return /sonstig|hinweis|mitbring/i.test(h);};
+  var t=craftTabellen_(md).filter(function(t){return t.kopf.some(function(h){return /stunde/i.test(h);})&&t.kopf.some(function(h){return istSonst(h)||istHa(h);});})[0];
   if(!t)return [];
-  var is=t.kopf.findIndex(function(h){return /stunde/i.test(h);}),io=t.kopf.findIndex(function(h){return /sonstig/i.test(h);});
+  var is=t.kopf.findIndex(function(h){return /stunde/i.test(h);});
+  var spalten=[];t.kopf.forEach(function(h,i){if(istHa(h))spalten.push({i:i,ha:true});else if(istSonst(h))spalten.push({i:i,ha:false});});
   var kl=A.klasseVonKurs(kurs),kn=kl?String(kl.name).replace(/\s+/g,'').toLowerCase():'',fb=craftFachNorm_(kurs.fach),out=[];
-  t.zeilen.forEach(function(z){var c=String(z[is]||'').trim(),m=c.match(/^(\S+)\s*(.*)$/);if(!m||m[1].toLowerCase()!==kn)return;var rest=craftFachNorm_(m[2]);if(!rest||!(fb.indexOf(rest)===0||rest.indexOf(fb)===0))return;var x=craftMdText_(z[io]||'');if(x&&out.indexOf(x)<0)out.push(x);});
+  t.zeilen.forEach(function(z){var c=String(z[is]||'').trim(),m=c.match(/^(\S+)\s*(.*)$/);if(!m||m[1].toLowerCase()!==kn)return;var rest=craftFachNorm_(m[2]);if(!rest||!(fb.indexOf(rest)===0||rest.indexOf(fb)===0))return;
+    spalten.forEach(function(sp){var x=craftMdText_(z[sp.i]||'');if(!x||/^[-–]$/.test(x))return;if(sp.ha&&!/^(ha|hausaufgabe)/i.test(x))x='HA: '+x;if(out.indexOf(x)<0)out.push(x);});});
   return out;
 }
 function craftHaText_(eintraege){return eintraege.filter(function(x){return /^(ha|hausaufgabe)/i.test(x);}).map(function(x){return x.replace(/^(ha|hausaufgaben?)\s*:?\s*/i,'').trim()||x;});}
@@ -14535,6 +14604,7 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V115', ['Craft: Die App liest jetzt auch Tagesnotizen mit den Spalten „HA“ und „Mitbringen / Hinweis“ (alte Tabellen mit „Sonstiges“ funktionieren weiter). „HA kontrollieren“ erscheint damit auch bei der neuen Tabelle.']],
   ['V114', ['Neu: „Stunde abschließen“ unten in jeder Stunde. Antippen, was vom Geplanten nicht geschafft wurde, plus Hausaufgabe – beides erscheint in der nächsten Stunde des Kurses („Aus der letzten Stunde“, Kachel-Hinweis „Rest“ und „HA kontrollieren“) und als lila Aufgabe in der Craft-Tagesnotiz dieses Tages.']],
   ['V113', ['Abgleich: Ist der Server nicht erreichbar (z. B. weil das Schul-WLAN Tailscale sperrt), meldet die App das jetzt nach wenigen Sekunden statt nach bis zu zwei Minuten – mit dem Hinweis, mobile Daten zu nutzen. Die Änderungen bleiben gespeichert und werden automatisch nachgesendet.']],
   ['V112', ['Gruppen: „Für die Klasse zeigen“ – bildschirmfüllend und groß, deckt die ganze App ab; Schriftgröße mit A−/A+ einstellbar.', 'Nachsitzen wird automatisch als lila To-do in die Craft-Tagesnotiz des Termins geschrieben (ohne Namen).', 'Strafarbeit mit Nachsitzen verschwindet aus „Heute“ und den Stunden und erscheint erst am Tag des Nachsitzens wieder als Hinweis.', 'Abstände der Knöpfe „Abgegeben“/„Nicht abgegeben“ korrigiert; in der Stunde jetzt „Abgegeben ✓“ und ⋯ für alles Weitere.']],
@@ -14799,10 +14869,11 @@ ACT['eltern-generator'] = function(){elternGeneratorGlobalOeffnen();};
 ACT['eltern-einstellungen'] = function(){
   Modal.form({title:'Elternkommunikation',hinweis:'Die App erinnert dich bei jedem Vielfachen der Schwelle – z. B. beim 5., 10., 15. Mal. Im Hinweis kannst du direkt eine Elternnachricht erstellen. Es wird nichts automatisch versendet.',fields:[
     {key:'ab',label:'Erster Hinweis nach',type:'text',inputmode:'numeric',value:String(elternNachrichtSchwelle()),hint:'Beispiel 5 = Hinweise beim 5., 10., 15. Mal usw.'},
+    {key:'lob',label:'Lob-Vorschläge pro Kind höchstens alle … Wochen',type:'text',inputmode:'numeric',value:String(A.num(A.cfg('lobAbstandWochen'),10)),hint:'0 = keine Lob-Vorschläge. Zählt ab Nachricht, Gespräch oder „Nicht nötig“ – fächerübergreifend.'},
     {key:'ton',label:'Standard-Ton',type:'select',value:String(A.cfg('elternNachrichtTon')||'freundlich'),options:[{value:'freundlich',label:'freundlich'},{value:'neutral',label:'neutral'},{value:'deutlich',label:'deutlich'}]},
     {key:'reset',label:'Bereits gezeigte Elternhinweise zurücksetzen',type:'checkbox',value:false,hint:'Dann werden bereits erreichte 5er/10er/15er-Stände erneut gemeldet.'},
     {key:'vorlagenReset',label:'Meine gemerkten Formulierungen zurücksetzen',type:'checkbox',value:false,hint:'Löscht nur die von dir gespeicherten Textvorlieben, nicht die Kommunikationshistorie.'}
-  ],validate:function(v){var n=A.num(String(v.ab).replace(',','.'),null);return (n===null||n<1)?'Bitte eine Zahl ab 1 eingeben.':null;},onSave:function(v){A.setCfg('elternNachrichtAb',Math.round(A.num(String(v.ab).replace(',','.'),5)));A.setCfg('elternNachrichtTon',v.ton);if(v.reset)A.setCfg('elternHinweise',{});if(v.vorlagenReset){A.setCfg('elternVorlagen',{});A.setCfg('elternListenVorlagen',{});}},focus:false});
+  ],validate:function(v){var n=A.num(String(v.ab).replace(',','.'),null);return (n===null||n<1)?'Bitte eine Zahl ab 1 eingeben.':null;},onSave:function(v){A.setCfg('elternNachrichtAb',Math.round(A.num(String(v.ab).replace(',','.'),5)));var lw=A.num(String(v.lob).replace(',','.'),10);A.setCfg('lobAbstandWochen',lw>=0?Math.round(lw):10);A.setCfg('elternNachrichtTon',v.ton);if(v.reset)A.setCfg('elternHinweise',{});if(v.vorlagenReset){A.setCfg('elternVorlagen',{});A.setCfg('elternListenVorlagen',{});}},focus:false});
 };
 
 /* ------------------------------------------------------------- V34 Aktionen */
@@ -15715,12 +15786,15 @@ window.addEventListener('online', function () { if (A.Sync.configured()) A.Sync.
     var h = document.getElementById('modalHost');
     return !!(h && h.children.length);
   }
+  var laeuftSeit = 0;
   function tick(sofort) {
+    /* V116: Ein hängender Durchlauf blockiert nicht mehr dauerhaft. */
+    if (laeuft && Date.now() - laeuftSeit > 140000) laeuft = false;
     if (laeuft || !bereit()) return;
-    laeuft = true;
+    laeuft = true; laeuftSeit = Date.now();
     var p = A.Sync.pendingCount() ? A.Sync.flush(true) : Promise.resolve(true);
     p.then(function () {
-      if (!sofort && Date.now() - letzterPull < 60000) return null;
+      if (!sofort && Date.now() - letzterPull < 20000) return null;
       letzterPull = Date.now();
       A.Sync._fremd = false;
       return A.Sync.pull().then(function () {
@@ -15729,10 +15803,10 @@ window.addEventListener('online', function () { if (A.Sync.configured()) A.Sync.
     }).catch(function () {}).then(function () { laeuft = false; });
   }
   /* V97: alle 15 s prüfen; gesendet wird nur, wenn etwas wartet, neue Daten werden höchstens jede Minute geholt. */
-  setInterval(function () { tick(false); }, 15000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { tick(true); }, 500); });
+  setInterval(function () { tick(false); }, 10000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { A.Sync.netzVergessen(); setTimeout(function () { tick(true); }, 500); } });
   window.addEventListener('focus', function () { setTimeout(function () { tick(true); }, 300); });
-  window.addEventListener('online', function () { setTimeout(function () { tick(true); }, 800); });
+  window.addEventListener('online', function () { A.Sync.netzVergessen(); setTimeout(function () { tick(true); }, 800); });
 })();
 
 var istHauptseite = /(^|\/)(index\.html)?$/.test(location.pathname);
