@@ -3689,6 +3689,88 @@ input:focus,select:focus,textarea:focus{background:var(--surface)!important}
 .main .lesson-kachel.vorbei .lk-titel{color:var(--ink-2)}
 .main .lesson-kachel.jetzt{box-shadow:0 0 0 2px var(--kc),0 8px 22px color-mix(in srgb,var(--kc) 20%,transparent)!important}
 .main .lesson-kachel.jetzt .lk-jetzt{background:var(--kc);color:#fff}
+
+/* =====================================================================
+   V127: Mehr wie Notion – Listen statt Kacheln. Zeilen mit feinen Linien,
+   Hover statt Schatten, kleine Icons, Aktionen rechts in der Zeile.
+   ===================================================================== */
+:root{--nl:rgba(55,53,47,.09);--nhover:rgba(55,53,47,.05)}
+@media(prefers-color-scheme:dark){:root{--nl:rgba(255,255,255,.09);--nhover:rgba(255,255,255,.055)}}
+body .main .kachel-sektion-titel{font-size:15px!important;font-weight:650!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;margin:26px 2px 6px!important}
+body .main .kachel-sektion:first-of-type .kachel-sektion-titel{margin-top:14px!important}
+/* Stunden als Liste */
+body .main .lesson-grid{display:flex!important;flex-direction:column!important;gap:0!important;border-top:1px solid var(--nl)}
+body .main .lesson-kachel{display:grid!important;grid-template-columns:92px minmax(0,1fr) auto;column-gap:16px;row-gap:2px;align-items:start;padding:12px 10px 12px 16px!important;border:0!important;border-bottom:1px solid var(--nl)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important;text-align:left;position:relative;width:100%;transform:none!important}
+body .main .lesson-kachel::before{display:block!important;content:""!important;position:absolute!important;left:2px!important;right:auto!important;top:13px!important;bottom:13px!important;width:3px!important;height:auto!important;border-radius:2px!important;background:var(--kc)!important;opacity:1!important}
+@media(hover:hover){body .main .lesson-kachel:hover{background:var(--nhover)!important}}
+body .main .lesson-kachel.jetzt{background:color-mix(in srgb,var(--kc) 8%,transparent)!important;box-shadow:none!important}
+body .main .lesson-kachel>.lk-top{grid-column:1;grid-row:1/span 6;display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;margin:0!important}
+body .main .lesson-kachel .lk-nr{font-size:13px;font-weight:650;color:var(--ink)}
+body .main .lesson-kachel .lk-zeit{font-size:12px;color:var(--ink-3)}
+body .main .lesson-kachel .lk-jetzt{margin:2px 0 0!important;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:600;background:var(--kc)!important;color:#fff!important}
+body .main .lesson-kachel.vorbei .lk-top::after{margin:2px 0 0!important}
+body .main .lesson-kachel>:not(.lk-top):not(.lk-flags){grid-column:2;min-width:0}
+body .main .lesson-kachel .lk-titel{font-size:15px!important;font-weight:650;color:var(--ink)}
+body .main .lesson-kachel .lk-craft,body .main .lesson-kachel .lk-notiz{font-size:13.5px;color:var(--ink-2)}
+body .main .lesson-kachel .lk-sub{font-size:12.5px;color:var(--ink-3)!important}
+body .main .lesson-kachel>.lk-flags{grid-column:3;grid-row:1/span 6;display:flex!important;flex-direction:column;align-items:flex-end;gap:4px;margin:0!important}
+@media(max-width:599px){
+ body .main .lesson-kachel{grid-template-columns:62px minmax(0,1fr);column-gap:12px;padding:12px 6px 12px 14px!important}
+ body .main .lesson-kachel>.lk-flags{grid-column:2;grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:flex-start;margin-top:6px!important}
+}
+/* Aufgaben, Elternkommunikation: Zeilen */
+body .main .task-list.kacheln{display:flex!important;flex-direction:column!important;gap:0!important;border-top:1px solid var(--nl);padding-top:0!important}
+body .main .task-list.kacheln .today-task{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 12px!important;padding:9px 6px!important;border:0!important;border-bottom:1px solid var(--nl)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important;transform:none!important}
+@media(hover:hover){body .main .task-list.kacheln .today-task:hover{background:var(--nhover)!important}}
+body .main .task-list.kacheln .inbox-open{flex-direction:row!important;align-items:center!important;gap:12px!important;flex:1 1 240px!important;min-width:0;padding:0!important}
+body .main .task-list.kacheln .inbox-icon{width:28px!important;height:28px!important;flex:none;border-radius:7px!important;margin:0!important}
+body .main .task-list.kacheln .inbox-icon svg{width:16px;height:16px}
+body .main .task-list.kacheln .inbox-main{display:flex;flex-direction:column;min-width:0;gap:1px}
+body .main .task-list.kacheln .inbox-main b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px!important;font-weight:600;line-height:1.3}
+body .main .task-list.kacheln .inbox-main span{display:block!important;-webkit-line-clamp:unset!important;font-size:12.5px!important;color:var(--ink-3)!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .main .task-list.kacheln .inbox-main .klasse-chip{margin:0!important}
+body .main .task-list.kacheln .today-task-actions{flex:none!important;display:flex!important;flex-direction:row!important;gap:6px!important;margin:0 0 0 auto!important;width:auto!important}
+body .main .task-list.kacheln .today-task-actions .btn{min-height:30px!important;height:30px;padding:0 12px!important;font-size:12.5px!important;width:auto!important;flex:none!important}
+body .main .task-list.kacheln .today-task .chev{display:none!important}
+body .main .wisch-tipp{display:none}
+/* Bald: Lernnachweise */
+body .main .craftplan-pruefungen{border-top:1px solid var(--nl);gap:0!important;display:flex;flex-direction:column}
+body .main .cp-pr{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--nl)!important;border-radius:0!important;padding:10px 6px!important}
+/* Hinweise als Notion-Callout */
+body .main .hint-box{background:var(--nb-soft)!important;box-shadow:none!important;border:0!important;border-radius:8px!important}
+/* Navigations-Kacheln als Seitenliste */
+body .main .nkachel-grid:not(.gt-faecher){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:2px 24px!important}
+body .main .nkachel{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:0!important;padding:8px 10px!important;border:0!important;border-radius:8px!important;box-shadow:none!important;background:transparent!important;transform:none!important;text-align:left}
+@media(hover:hover){body .main button.nkachel:hover{background:var(--nhover)!important;box-shadow:none!important}}
+body .main .nkachel.gross{grid-column:1/-1;padding:10px!important;background:var(--nb-soft)!important}
+body .main .nkachel.gross .nkachel-text b{font-size:15px!important}
+body .main .nkachel-ico{width:30px!important;height:30px!important;flex:none;border-radius:8px!important;margin:0!important}
+body .main .nkachel-ico svg{width:17px;height:17px}
+body .main .nkachel-text{flex:1;min-width:0;gap:1px!important}
+body .main .nkachel-text b{font-size:14.5px!important;font-weight:600!important;white-space:nowrap}
+body .main .nkachel-text small{font-size:12.5px!important;color:var(--ink-3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .main .nkachel-badge{position:static!important;order:3;flex:none;margin-left:auto}
+:root body .main .nkachel.leer{box-shadow:none!important;color:var(--ink-3)}
+/* V127b: Feinschliff */
+@media(max-width:599px){
+ body .main .lesson-kachel{grid-template-columns:76px minmax(0,1fr)}
+ body .main .lesson-kachel .lk-zeit{font-size:11.5px}
+ body .main .task-list.kacheln .today-task:not(:has(.today-task-actions .btn:only-child)) .today-task-actions{width:100%!important;justify-content:flex-end}
+ body .main .task-list.kacheln .today-task:has(.today-task-actions .btn:only-child){flex-wrap:nowrap!important}
+ body .main .task-list.kacheln .today-task:has(.today-task-actions .btn:only-child) .inbox-open{flex:1 1 0!important}
+}
+:root:not([data-zz]) body .main .nkachel.leer{box-shadow:none!important;background:transparent!important;color:var(--ink-3)!important}
+/* Offene Strafarbeiten in der Stunde: Zeilen statt Kacheln */
+body .main .card.straf-offen{display:flex!important;flex-direction:column!important;gap:0!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+body .main .card.straf-offen .card-head{font-size:15px;font-weight:650;color:var(--ink);padding:0 2px 6px!important;border-bottom:1px solid var(--nl)}
+body .main .straf-offen-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:9px 6px!important;background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--nl)!important;border-radius:0!important;grid-column:auto!important}
+@media(hover:hover){body .main .straf-offen-row:hover{background:var(--nhover)!important}}
+body .main .straf-offen-main{flex:1;min-width:0}
+body .main .straf-offen-name{font-size:14px;font-weight:600}
+body .main .straf-offen-sub{font-size:12.5px;color:var(--ink-3)}
+body .main .straf-offen-row .btn{flex:none!important;width:auto!important;min-height:30px!important;height:30px;padding:0 12px!important;font-size:12.5px!important}
+body .main .straf-offen-row .btn.sv-mehr{min-width:32px!important;padding:0 8px!important}
+body .main .straf-offen-row .btn.primary{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px rgba(55,53,47,.16)!important}
 </style>
 </head>
 <body>
@@ -3831,7 +3913,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V126';
+var APP_VERSION = 'V127';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -15119,6 +15201,7 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V127', ['Aufgeräumter, mehr wie Notion: Stunden, Aufgaben und Elternkommunikation stehen als Listen mit feinen Linien statt als Kacheln; Aktionen sitzen rechts in der Zeile. Die Bereiche in Klasse, Fach und Mehr erscheinen als schlichte Seitenliste.']],
   ['V126', ['Sync: Statt der Hinweis-Karte unter „Heute“ färbt sich der Pfeil oben – orange, wenn Änderungen warten, rot bei Verbindungsstörung. Ein Speicherproblem erscheint nur noch als kleiner Kasten.', 'Anmeldung: Unter Mehr → Anmeldung einstellbar, wie lange du auf diesem Gerät angemeldet bleibst – bis Mitternacht, 7 oder 30 Tage.', 'Abgleich schneller: Neue Daten von anderen Geräten kommen bei offener App nach wenigen Sekunden an.', 'Gesprächsmappe und Protokoll sind jetzt eins („Elterngespräch“ im Profil): oben die Lage auf einen Blick, darunter der Leitfaden mit sechs Themen – zu jedem die passenden Infos und direkt daneben bzw. darunter ein Notizfeld. Unten „Gespräch speichern“. Das PDF hat denselben Aufbau.']],
   ['V125', ['Noteneingabe: Kaffeetasse entfernt – stattdessen Zahl, Prozent und eine grüne Linie. Mit „Fortschritt“ lässt sie sich ausschalten.']],
   ['V115', ['Craft: Die App liest jetzt auch Tagesnotizen mit den Spalten „HA“ und „Mitbringen / Hinweis“ (alte Tabellen mit „Sonstiges“ funktionieren weiter). „HA kontrollieren“ erscheint damit auch bei der neuen Tabelle.']],
