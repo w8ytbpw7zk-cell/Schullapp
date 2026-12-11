@@ -3932,15 +3932,52 @@ body .main .sk-checks .chk{width:46px!important;min-width:46px;height:40px!impor
 body .main .sk-checks .chk-k{font-size:9.5px;font-weight:700;letter-spacing:.03em;line-height:1}
 body .main .sk-zeile .smileys{display:flex!important;gap:2px!important;margin:0!important;padding:0!important;justify-content:flex-start}
 body .main .sk-zeile .smileys .sm{width:38px!important;height:38px!important;min-width:38px;flex:none!important;margin:0!important}
+body .main .sk-name .nn-k{display:none}
+/* V131: Handy – eine kompakte Zeile pro Kind */
 @media(max-width:699px){
  body .main .sk-kopf{display:none}
- body .main .sk-zeile{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"name name" "checks mit";padding:8px 4px!important;row-gap:6px!important;column-gap:10px!important}
- body .main .sk-tabelle:not(:has(.sk-checks)) .sk-zeile{grid-template-areas:"name name" "mit mit"}
- body .main .sk-name{grid-area:name}
- body .main .sk-checks{grid-area:checks}
- body .main .sk-zeile .smileys{grid-area:mit;justify-content:flex-end!important}
- body .main .sk-name .nn{font-size:15.5px}
- body .main .sk-zeile .smileys .sm{width:40px!important;height:40px!important}
+ body .main .sk-name .nn-l{display:none}
+ body .main .sk-name .nn-k{display:inline}
+ html:root body .main .sk-tabelle .sk-zeile{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:none!important;column-gap:6px!important;row-gap:0!important;padding:5px 2px!important;min-height:46px}
+ html:root body .main .sk-tabelle .sk-name{display:block!important;white-space:nowrap;overflow:hidden}
+ body .main .sk-name .nn{display:inline-block;vertical-align:middle;font-size:14px!important;letter-spacing:-.01em;max-width:100%}
+ body .main .sk-name:has(.verg:not(:empty)) .nn{max-width:calc(100% - 32px)}
+ body .main .sk-name .verg[hidden]{display:none!important}
+ body .main .sk-name .verg{display:inline-block;vertical-align:middle;margin-left:4px;font-size:10.5px!important;padding:0 4px!important}
+ html:root body .main .sk-tabelle .sk-name .avg{display:block;margin:1px 0 0!important;font-size:11px!important;line-height:1.2}
+ body .main .sk-checks{gap:3px}
+ body .main .sk-checks .chk{width:30px!important;min-width:30px;height:36px!important;min-height:36px!important;border-radius:7px!important}
+ body .main .sk-checks .chk-k{font-size:8px}
+ body .main .sk-checks .chk-z{font-size:13px;line-height:1.1}
+ body .main .sk-zeile .smileys{gap:1px!important;justify-content:flex-end!important}
+ body .main .sk-zeile .smileys .sm{width:28px!important;min-width:28px;height:36px!important;border-radius:7px!important;padding:0!important}
+ body .main .sk-zeile .smileys .sm svg{width:15px;height:15px}
+}
+@media(max-width:359px){body .main .sk-zeile .smileys .sm{width:27px!important;min-width:27px}body .main .sk-checks .chk{width:29px!important;min-width:29px}}
+
+/* V132: Was brauche ich für …? im Fach */
+.pg-inline{margin:16px 0 4px;padding:14px 0 0;border-top:1px solid var(--nl)}
+.pg-titel{font-size:15px;font-weight:650;color:var(--ink);margin:0 2px 8px}
+.pg-teile{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;font-size:13.5px;color:var(--ink-2)}
+.pg-teile b{font-size:15px;color:var(--ink);margin-left:3px}.pg-teile b.g1{color:var(--good)}.pg-teile b.g5{color:var(--bad)}
+.pg-teile small{color:var(--ink-3);font-size:11.5px}
+.pg-wahl{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:13px;color:var(--ink-3)}
+.pg-wahl select{flex:1;max-width:280px;font:inherit;font-size:15px;color:var(--ink);background:var(--nb-soft);border:0;border-radius:8px;padding:8px 10px;min-height:38px}
+.pg-tab{width:100%;border-collapse:collapse;font-size:14px}
+.pg-tab th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-3);padding:6px 8px;border-bottom:1px solid var(--nl)}
+.pg-tab td{padding:8px;border-bottom:1px solid var(--nl);color:var(--ink)}
+.pg-tab td:first-child{width:70px;font-weight:650}
+.pg-tab td.ok{color:var(--good)}.pg-tab td.nein{color:var(--ink-3)}
+.pg-hinweis{margin:8px 2px 0;font-size:12px;color:var(--ink-3);line-height:1.45}
+/* V132: Klassenliste – Zeilen abwechselnd hinterlegt, Namen kräftiger */
+html:root body .main .sk-tabelle .kachel.mit-kachel.sk-zeile:nth-child(odd){background:var(--nb-soft)!important}
+html:root body .main .sk-tabelle .kachel.mit-kachel.sk-zeile{border-bottom-color:transparent!important}
+body .main .sk-tabelle{border-top:0}
+body .main .sk-name .nn{font-weight:650!important;color:var(--ink)!important}
+@media(max-width:699px){
+ html:root body .main .sk-tabelle .sk-zeile{min-height:50px;padding:6px 6px!important;border-radius:8px!important}
+ body .main .sk-name .nn{font-size:14.5px!important;letter-spacing:-.015em}
+ html:root body .main .sk-tabelle .sk-name .avg{font-size:11.5px!important;color:var(--ink-3)}
 }
 </style>
 </head>
@@ -4084,7 +4121,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V130';
+var APP_VERSION = 'V132';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -10577,7 +10614,7 @@ VIEWS.stunde = {
             (m && m.bemerkung ? ' <span class="mit-notiz-ico">' + ICON_('sprechblase') + '</span>' : '') + '</span>';
         }
         return '<div class="kachel mit-kachel sk-zeile">' +
-          '<div class="sk-name"' + (mitAn ? ' data-act="mitarbeit-notiz" data-sus="' + s.id + '"' : '') + '><span class="nn">' + A.esc(A.susName(s)) + '</span>' +
+          '<div class="sk-name"' + (mitAn ? ' data-act="mitarbeit-notiz" data-sus="' + s.id + '"' : '') + '><span class="nn"><span class="nn-l">' + A.esc(A.susName(s)) + '</span><span class="nn-k">' + A.esc(A.susKurz(s)) + '</span></span>' +
           vergessenBadge(kurs.id, s.id) + avg + '</div>' +
           (punkte.length ? '<div class="sk-checks">' + felder + '</div>' : '') +
           (mitAn ? '<div class="smileys">' + btns + '</div>' : '') + '</div>';
@@ -11495,7 +11532,7 @@ VIEWS.sus = {
         g.detail.map(function (d) {
           return '<div class="kv"><span class="k">' + A.esc(d.name) + ' <span class="small muted">×' + d.gewicht +
             ', ' + d.anzahl + '</span></span><span class="v ' + noteKlasse(d.note) + '">' + A.fmtNote(d.note) + '</span></div>';
-        }).join('') +
+        }).join('') + (kursMitNoten_(kurs) ? pgInlineHTML_(kurs, s.id) : '') +
         '</div>';
 
       var leistungen = A.list('Leistungen', function (l) { return l.kursId === kurs.id; })
@@ -12594,6 +12631,71 @@ ACT['prognose'] = function (el) {
     arten(); zeichnen();
   } });
 };
+
+/* =====================================================================
+   V132: „Was brauche ich für …?“ direkt im Fach (Profil) – mit und ohne
+   mündliche Note, weil die Kinder genau das immer fragen.
+   ===================================================================== */
+function muendlichKats_(kurs) {
+  var mk = A.cfg('mitarbeitAktiv') ? String(A.cfg('mitarbeitKategorie') || '') : '', out = [];
+  function ist(n) { return n === mk || /m(ü|ue)ndl/i.test(n); }
+  A.kategorienBaum(kurs).forEach(function (t) {
+    if (t.unter.length) { if (ist(t.name)) t.unter.forEach(function (u) { out.push(u.name); }); else t.unter.forEach(function (u) { if (ist(u.name)) out.push(u.name); }); }
+    else if (ist(t.name)) out.push(t.name);
+  });
+  return out;
+}
+/* Gesamtnote wie A.gesamtnote, aber auf Wunsch ohne bestimmte Arten (z. B. ohne Mündlich) */
+function gesamtTeil_(kurs, susId, extra, ohne) {
+  var sumG = 0, sumGN = 0; ohne = ohne || [];
+  A.kategorienBaum(kurs).forEach(function (t) {
+    var tg = t.prozent;
+    if (t.unter.length) {
+      var sg = 0, sgn = 0;
+      t.unter.forEach(function (u) { if (ohne.indexOf(u.name) >= 0) return; var r = A.kategorieSchnitt(kurs, susId, u.name, extra); if (!r || u.prozent === 0) return; sg += u.prozent; sgn += u.prozent * r.note; });
+      if (!sg || tg === 0) return; sumG += tg; sumGN += tg * (sgn / sg);
+    } else {
+      if (ohne.indexOf(t.name) >= 0) return;
+      var r = A.kategorieSchnitt(kurs, susId, t.name, extra); if (!r || tg === 0) return; sumG += tg; sumGN += tg * r.note;
+    }
+  });
+  return sumG ? sumGN / sumG : null;
+}
+function prognoseTeil_(kurs, susId, kat, ohne) {
+  var g1 = gesamtTeil_(kurs, susId, { kat: kat, note: 1 }, ohne), g6 = gesamtTeil_(kurs, susId, { kat: kat, note: 6 }, ohne);
+  if (g1 === null || g6 === null || g6 - g1 < 0.0001) return null;
+  var zug = A.cfg('rundung') === 'zugunsten', out = [];
+  for (var z = 1; z <= 5; z++) {
+    var x = 1 + (z + 0.5 - (zug ? 0 : 0.005) - g1) * 5 / (g6 - g1);
+    out.push(x >= 6 ? { t: 'sicher', c: 'ok' } : (x < 1 ? { t: 'nicht erreichbar', c: 'nein' } : { t: 'mind. ' + A.fmtNote(Math.floor(x * 10 + 0.0001) / 10, 1), c: '' }));
+  }
+  return out;
+}
+function pgInlineHTML_(kurs, susId, kat) {
+  var muendl = muendlichKats_(kurs);
+  var opts = katOptionen_(kurs);
+  if (!kat) { var erste = opts.filter(function (o) { return muendl.indexOf(o.value) < 0; })[0] || opts[0]; kat = erste ? erste.value : ''; }
+  var mit = kat ? prognoseTeil_(kurs, susId, kat, []) : null;
+  var ohneM = muendl.length && muendl.indexOf(kat) < 0 ? prognoseTeil_(kurs, susId, kat, muendl) : null;
+  var schr = muendl.length ? gesamtTeil_(kurs, susId, null, muendl) : null;
+  var mue = null;
+  if (muendl.length) { var sg = 0, sgn = 0; muendl.forEach(function (n) { var r = A.kategorieSchnitt(kurs, susId, n); if (r) { sg += 1; sgn += r.note; } }); mue = sg ? sgn / sg : null; }
+  var h = '<div class="pg-inline" data-pg-kurs="' + kurs.id + '" data-pg-sus="' + susId + '">' +
+    '<div class="pg-titel">Was brauche ich für …?</div>';
+  if (muendl.length) h += '<div class="pg-teile"><span>Schriftlich <b class="' + noteKlasse(schr) + '">' + A.fmtNote(schr, 2) + '</b></span><span>Mündlich <b class="' + noteKlasse(mue) + '">' + A.fmtNote(mue, 2) + '</b>' + (A.cfg('mitarbeitAktiv') ? ' <small>inkl. Mitarbeit</small>' : '') + '</span></div>';
+  h += '<label class="pg-wahl"><span>Nächste Leistung</span><select data-pg-kat>' + opts.map(function (o) { return '<option value="' + A.esc(o.value) + '"' + (o.value === kat ? ' selected' : '') + '>' + A.esc(o.label) + '</option>'; }).join('') + '</select></label>';
+  if (!mit) return h + '<div class="small muted">Diese Art zählt in diesem Fach nicht – die Note würde nichts ändern.</div></div>';
+  h += '<table class="pg-tab"><thead><tr><th>Zeugnis</th><th>' + (ohneM ? 'mit Mündlich' : 'nötige Note') + '</th>' + (ohneM ? '<th>nur schriftlich</th>' : '') + '</tr></thead><tbody>' +
+    mit.map(function (m, i) { var o = ohneM ? ohneM[i] : null; return '<tr><td>' + (i + 1) + '</td><td class="' + m.c + '">' + m.t + '</td>' + (o ? '<td class="' + o.c + '">' + o.t + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table>';
+  h += '<p class="pg-hinweis">Gerechnet mit genau einer weiteren Leistung dieser Art, gleich gewichtet wie die bisherigen.' + (ohneM ? ' „Mit Mündlich“: die mündliche Note bleibt, wie sie ist. „Nur schriftlich“: so, als würde nur Schriftliches zählen – zeigt, wie viel die mündliche Note gerade ausmacht.' : '') + '</p></div>';
+  return h;
+}
+main.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.matches || !t.matches('[data-pg-kat]')) return;
+  var box = t.closest('.pg-inline'); if (!box) return;
+  var k = A.byId('Kurse', box.getAttribute('data-pg-kurs')); if (!k) return;
+  box.outerHTML = pgInlineHTML_(k, box.getAttribute('data-pg-sus'), t.value);
+});
 
 /* V106: Strafarbeiten einer Klasse verwalten (alle Fächer, alle Arten). */
 function klasseStrafen_(klasseId) {
@@ -15369,6 +15471,8 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V132', ['Profil → Fach: „Was brauche ich für …?“ direkt im Fach – mit Schriftlich- und Mündlich-Schnitt und der nötigen Note einmal mit und einmal ohne Mündlich.', 'Stunde: Die Klassenliste ist abwechselnd hinterlegt, die Namen sind kräftiger – auf dem Handy leichter auseinanderzuhalten.']],
+  ['V131', ['Stunde auf dem Handy: Die Klassenliste ist kompakt – pro Kind eine Zeile mit Kurzname, HA/MAT und Mitarbeit, ungefähr halb so lang wie vorher.']],
   ['V130', ['Stunde: Abhaken und Mitarbeit stehen jetzt in einer Klassenliste – pro Kind eine Zeile mit HA/MAT und Mitarbeit. Am Laptop links die Klasse, rechts Unterrichtsreihe, HA-Kontrolle, Strafarbeiten und Listen; auf dem Handy erst der Plan, dann die Klasse, dann das Offene.']],
   ['V129', ['Einzelne Stunde aufgeräumt wie „Heute“: Kurs groß oben mit Datum, Stunde und Uhrzeit, alle Werkzeuge (Noten, Zufall, Gruppen, Puzzle, Liste, Kurs, Anpassen) in einer Leiste darunter, Abschnitte als schlichte Überschriften und Listen statt Kästen.']],
   ['V128', ['Plan neu im Notion-Look: Kopf wie bei „Heute“, Kurse als schlichte Tags, der Stundenplan als Tabelle mit feinen Linien, Uhrzeiten und markiertem heutigen Tag.', 'Auf dem Handy sind Listen, Knöpfe und Untertitel etwas größer.']],
