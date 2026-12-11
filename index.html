@@ -3771,6 +3771,83 @@ body .main .straf-offen-sub{font-size:12.5px;color:var(--ink-3)}
 body .main .straf-offen-row .btn{flex:none!important;width:auto!important;min-height:30px!important;height:30px;padding:0 12px!important;font-size:12.5px!important}
 body .main .straf-offen-row .btn.sv-mehr{min-width:32px!important;padding:0 8px!important}
 body .main .straf-offen-row .btn.primary{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px rgba(55,53,47,.16)!important}
+
+/* =====================================================================
+   V128: Plan im Notion-Look (Tabelle mit feinen Linien) + auf dem Handy
+   etwas größere Schrift in Listen.
+   ===================================================================== */
+body .main .plan-kopf{margin:6px 2px 18px}
+body .main .plan-kopf h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px;color:var(--ink)}
+body .main .plan-sub{font-size:13.5px;color:var(--ink-3)}
+body .main .card.plan-kurswahl{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 14px!important}
+body .main .card.plan-kurswahl .card-head{font-size:15px!important;font-weight:650!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;padding:0 2px 8px!important}
+body .main .card.plan-kurswahl .card-body{padding:0!important;border-top:1px solid var(--nl);background:transparent!important}
+body .main .card.plan-kurswahl+.hint-box,body .main .card.plan-kurswahl~.hint-box{margin:0 0 16px!important}
+body .main .plan-kursgruppe.zeile{background:transparent!important;padding:8px 2px!important;margin:0!important;border-top:0!important;border-bottom:1px solid var(--nl)!important;align-items:center}
+body .main .plan-kursgruppe.zeile .plan-kursgruppe-title{width:44px;margin:0!important;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+body .main .plan-kurschips{display:flex;flex-wrap:wrap;gap:6px}
+body .main .plan-kurs-chip{--kc:var(--accent);display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px!important;border:0!important;border-radius:6px!important;box-shadow:none!important;background:color-mix(in srgb,var(--kc) 13%,var(--surface))!important;color:color-mix(in srgb,var(--kc) 70%,var(--ink))!important;font-size:13.5px!important;font-weight:600!important;filter:none!important}
+body .main .plan-kurs-chip.selected{box-shadow:0 0 0 2px var(--kc)!important}
+body .main .plan-kurs-chip .plan-chip-alert{margin:0!important;font-size:11px;padding:1px 5px;border-radius:4px}
+/* Raster als Tabelle */
+body .main .grid-wrap{border:1px solid var(--nl);border-radius:10px;overflow:hidden;background:var(--surface);padding:0!important;box-shadow:none!important}
+body .main .plan-grid{gap:0!important;grid-template-columns:60px repeat(5,minmax(0,1fr))!important;min-width:0!important}
+body .main .plan-grid>*{border-right:1px solid var(--nl)!important;border-bottom:1px solid var(--nl)!important}
+body .main .plan-grid>.gh:nth-child(6n),body .main .plan-grid>.cell:nth-child(6n){border-right:0!important}
+body .main .plan-grid .gh{padding:9px 10px!important;text-align:left!important;font-size:12.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink-3)!important;background:transparent!important}
+body .main .plan-grid .gh.heute{color:var(--accent)!important}
+body .main .plan-grid .gh.heute::after{content:" · heute";font-weight:500}
+body .main .plan-grid .gn{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:1px;padding:9px 10px!important;color:var(--ink)!important}
+body .main .plan-grid .gn b{font-size:13.5px;font-weight:650}
+body .main .plan-grid .gn small{font-size:11px;color:var(--ink-3);font-weight:500}
+body .main .cell{min-height:62px!important;margin:0!important;border-radius:0!important;border-top:0!important;border-left:0!important;box-shadow:none!important;transform:none!important}
+body .main .cell.empty-cell{background:transparent!important;color:transparent!important;font-size:18px}
+@media(hover:hover){body .main .cell.empty-cell:hover{background:var(--nhover)!important;color:var(--ink-3)!important}}
+body .main .cell.filled{background:color-mix(in srgb,var(--kc) 9%,var(--surface))!important;box-shadow:inset 3px 0 0 var(--kc)!important;padding:8px 8px 8px 11px!important;align-items:flex-start!important;text-align:left!important;justify-content:flex-start!important;gap:2px}
+body .main .cell.filled .c1{font-size:13.5px!important;font-weight:650!important;color:var(--ink)!important;filter:none!important}
+body .main .cell.filled .c2{font-size:12px!important;color:var(--ink-2)!important;line-height:1.3}
+body .main .cell.fortsetzung .c1,body .main .cell.fortsetzung .c2{opacity:.55}
+body .main .cell .plan-alert{margin-top:3px!important;font-size:10.5px!important;padding:1px 5px!important;border-radius:4px!important}
+body .main .cell.drop-target{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;color:var(--accent)!important}
+body .main .plan-fuss{margin-top:12px}
+@media(max-width:599px){
+ body .main .plan-kopf h1{font-size:26px}
+ body .main .plan-grid{grid-template-columns:30px repeat(5,minmax(0,1fr))!important}
+ body .main .plan-grid .gh{padding:8px 5px!important;text-align:center!important;font-size:12px!important}
+ body .main .plan-grid .gh.heute::after{content:""}
+ body .main .plan-grid .gh.heute{box-shadow:inset 0 -2px 0 var(--accent)}
+ body .main .plan-grid .gn{padding:8px 0!important;align-items:center!important}
+ body .main .plan-grid .gn small{display:none}
+ body .main .cell{min-height:58px!important}
+ body .main .cell.filled{padding:6px 4px 6px 7px!important}
+ body .main .cell.filled .c1{font-size:13px!important}
+ body .main .cell.filled .c2{font-size:11px!important;overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
+ body .main .cell .c-raum{display:none}
+ body .main .cell .plan-alert{font-size:9.5px!important;padding:0 3px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body .main .cell.filled{overflow:hidden}
+}
+/* Handy: Listen etwas größer */
+@media(max-width:599px){
+ body .main .kachel-sektion-titel{font-size:16px!important}
+ body .main .lesson-kachel .lk-titel{font-size:16px!important}
+ body .main .lesson-kachel .lk-craft,body .main .lesson-kachel .lk-notiz{font-size:14.5px}
+ body .main .lesson-kachel .lk-sub{font-size:13.5px}
+ body .main .lesson-kachel .lk-nr{font-size:14px}
+ body .main .lesson-kachel .lk-zeit{font-size:12.5px!important}
+ body .main .lesson-kachel{grid-template-columns:82px minmax(0,1fr)!important}
+ body .main .task-list.kacheln .today-task{padding:11px 4px!important}
+ body .main .task-list.kacheln .inbox-main b{font-size:15.5px!important}
+ body .main .task-list.kacheln .inbox-main span{font-size:13.5px!important}
+ body .main .task-list.kacheln .inbox-icon{width:32px!important;height:32px!important}
+ body .main .task-list.kacheln .today-task-actions .btn,body .main .straf-offen-row .btn{min-height:36px!important;height:36px;font-size:14px!important;padding:0 14px!important}
+ body .main .nkachel{padding:10px 8px!important}
+ body .main .nkachel-text b{font-size:16px!important}
+ body .main .nkachel-text small{font-size:13.5px!important}
+ body .main .nkachel-ico{width:34px!important;height:34px!important}
+ body .main .straf-offen-name{font-size:15.5px}
+ body .main .straf-offen-sub{font-size:13.5px}
+ body .main .cp-pr{font-size:14.5px}
+}
 </style>
 </head>
 <body>
@@ -3913,7 +3990,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V127';
+var APP_VERSION = 'V128';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -10447,7 +10524,9 @@ VIEWS.plan = {
   body: function () {
     var stunden = A.cfg('stunden');
     var kurse = A.alleKurse();
-    var h = '';
+    /* V128: Kopf wie bei „Heute“ */
+    var belegt = 0; A.TAGE.forEach(function (t) { stunden.forEach(function (st) { if (A.planZelle(t.nr, A.num(st.nr, 0))) belegt++; }); });
+    var h = '<div class="plan-kopf"><div class="tag-eyebrow">Plan</div><h1>Stundenplan</h1><div class="plan-sub">' + belegt + ' Stunde' + (belegt === 1 ? '' : 'n') + ' pro Woche · ' + kurse.length + ' Kurs' + (kurse.length === 1 ? '' : 'e') + '</div></div>';
 
     if (kurse.length) {
       var gruppen = A.klassen().map(function (klasse) {
@@ -10460,7 +10539,7 @@ VIEWS.plan = {
             var planHinweis = planKursHinweis(kurs.id, A.todayISO());
             return '<button type="button" class="plan-kurs-chip' + (aktiv ? ' selected' : '') + '" ' +
               'data-act="plan-kurs-waehlen" data-kurs="' + kurs.id + '" data-drag-kurs="' + kurs.id + '" draggable="true" ' +
-              'style="background:' + f + '18;border-color:' + f + '55;color:' + f + '">' +
+              'style="--kc:' + f + '">' +
               A.esc(kurs.fach || 'ohne Fach') +
               (planHinweis ? '<span class="plan-chip-alert ' + planHinweis.cls + '">' + A.esc(planHinweis.text) + '</span>' : '') +
               '</button>';
@@ -10480,7 +10559,8 @@ VIEWS.plan = {
         'Kurs ins Raster ziehen – oder antippen und dann ein Feld wählen. Belegte Felder lassen sich verschieben, Antippen öffnet die Einstellungen.');
     }
 
-    var head = '<div class="gh"></div>' + A.TAGE.map(function (t) { return '<div class="gh">' + t.kurz + '</div>'; }).join('');
+    var heuteNr = new Date().getDay();
+    var head = '<div class="gh"></div>' + A.TAGE.map(function (t) { return '<div class="gh' + (Number(t.nr) === heuteNr ? ' heute' : '') + '">' + t.kurz + '</div>'; }).join('');
     /* V78: leere Stunden am Ende einklappen */
     var letzte = 0;
     stunden.forEach(function (s) { var nr = A.num(s.nr, 0); if (A.TAGE.some(function (t) { return A.planZelle(t.nr, nr); })) letzte = Math.max(letzte, nr); });
@@ -10507,13 +10587,13 @@ VIEWS.plan = {
         return '<button class="cell filled' + (teilBlock ? ' fortsetzung' : '') + '" data-act="plan-zelle" ' +
           'data-plan-drop="1" data-plan-id="' + p.id + '" data-drag-kurs="' + kurs.id + '" draggable="true" ' +
           'data-tag="' + t.nr + '" data-stunde="' + nr + '" ' +
-          'style="background:' + f + '1f;border-color:' + f + '55">' +
-          '<div class="c1" style="color:' + f + '">' + A.esc(kl ? kl.name : '?') + '</div>' +
-          '<div class="c2">' + A.esc(kurs.fach || '') + (p.raum ? ' · ' + A.esc(p.raum) : '') + '</div>' +
+          'style="--kc:' + f + '">' +
+          '<div class="c1">' + A.esc(kl ? kl.name : '?') + '</div>' +
+          '<div class="c2">' + A.esc(kurs.fach || '') + (p.raum ? '<span class="c-raum"> · ' + A.esc(p.raum) + '</span>' : '') + '</div>' +
           ((!teilBlock && planAlarm) ? '<span class="plan-alert ' + planAlarm.cls + '">' + A.esc(planAlarm.text) + '</span>' : '') +
           '</button>';
       }).join('');
-      return '<div class="gn">' + nr + '</div>' + zellen;
+      return '<div class="gn"><b>' + nr + '</b>' + (s.von ? '<small>' + A.esc(s.von) + '</small>' : '') + '</div>' + zellen;
     }).join('');
 
     h += '<div class="grid-wrap"><div class="plan-grid">' + head + body + '</div></div>';
@@ -15201,6 +15281,7 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V128', ['Plan neu im Notion-Look: Kopf wie bei „Heute“, Kurse als schlichte Tags, der Stundenplan als Tabelle mit feinen Linien, Uhrzeiten und markiertem heutigen Tag.', 'Auf dem Handy sind Listen, Knöpfe und Untertitel etwas größer.']],
   ['V127', ['Aufgeräumter, mehr wie Notion: Stunden, Aufgaben und Elternkommunikation stehen als Listen mit feinen Linien statt als Kacheln; Aktionen sitzen rechts in der Zeile. Die Bereiche in Klasse, Fach und Mehr erscheinen als schlichte Seitenliste.']],
   ['V126', ['Sync: Statt der Hinweis-Karte unter „Heute“ färbt sich der Pfeil oben – orange, wenn Änderungen warten, rot bei Verbindungsstörung. Ein Speicherproblem erscheint nur noch als kleiner Kasten.', 'Anmeldung: Unter Mehr → Anmeldung einstellbar, wie lange du auf diesem Gerät angemeldet bleibst – bis Mitternacht, 7 oder 30 Tage.', 'Abgleich schneller: Neue Daten von anderen Geräten kommen bei offener App nach wenigen Sekunden an.', 'Gesprächsmappe und Protokoll sind jetzt eins („Elterngespräch“ im Profil): oben die Lage auf einen Blick, darunter der Leitfaden mit sechs Themen – zu jedem die passenden Infos und direkt daneben bzw. darunter ein Notizfeld. Unten „Gespräch speichern“. Das PDF hat denselben Aufbau.']],
   ['V125', ['Noteneingabe: Kaffeetasse entfernt – stattdessen Zahl, Prozent und eine grüne Linie. Mit „Fortschritt“ lässt sie sich ausschalten.']],
