@@ -3498,6 +3498,52 @@ input:focus,select:focus,textarea:focus{background:var(--surface)!important}
 @keyframes nsHuepf{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}
 @media(prefers-color-scheme:dark){.ns-tasse .ns-kaffee{fill:#b07a4a}}
 @media(prefers-reduced-motion:reduce){.ns-tasse .ns-kaffee{transition:none}.ns-fortschritt.fertig .ns-dampf path,.ns-fortschritt.feier .ns-tasse{animation:none}}
+/* V126: Gesprächsmappe = Leitfaden mit Infos + Notizen je Thema */
+.gesp .mappe-kopf{margin-bottom:14px}
+.gb-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 18px}
+.gb-kachel{background:var(--surface);border-radius:12px;box-shadow:var(--nb-sh);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gb-kachel span{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-kachel b{font-size:20px;line-height:1.2;color:var(--ink);font-weight:700}
+.gb-kachel small{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-kachel.gut b{color:var(--good,#1f8a53)}.gb-kachel.schlecht b{color:var(--bad,#c0392f)}
+.gt{background:var(--surface);border-radius:16px;box-shadow:var(--nb-sh);padding:14px 16px 16px;margin:0 0 14px}
+.gt-kopf{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15.5px;color:var(--ink);margin-bottom:12px}
+.gt-nr{flex:none;width:24px;height:24px;border-radius:8px;background:var(--nb-soft);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.gt-inhalt{display:flex;flex-direction:column;gap:12px}
+.gt-info{min-width:0}.gt-info .mappe-box{margin:0}.gt-faecher{margin:0;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+.gt-notiz{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.gt-notiz textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--nb-soft);border:0;border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:84px;resize:vertical;line-height:1.45}
+.gt-notiz textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(--surface)}
+.gt-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}.gt-anlass{grid-column:1/-1}
+.gt-wv{margin-top:12px;max-width:240px}
+.mp-sub{display:block;white-space:pre-line;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.gesp-leiste{position:sticky;bottom:calc(var(--tabbar-h) + var(--sab) + 8px);z-index:20;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:14px;box-shadow:var(--nb-sh-h);padding:8px 8px 8px 14px;margin:4px 0 24px}
+.gesp-leiste .mn-stand{flex:1;min-width:0;text-align:left;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gesp-leiste .btn{flex:none;white-space:nowrap}
+@media(max-width:519px){.gesp-leiste .btn-lang{display:none}}
+@media(min-width:820px){.gesp-leiste{bottom:16px}}
+@media(min-width:1000px){
+ .gt-inhalt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+ .gt.ohne-info .gt-inhalt{grid-template-columns:1fr}
+ .gt-meta{grid-template-columns:170px 230px minmax(0,1fr)}.gt-anlass{grid-column:auto}
+ .gt-notiz textarea{min-height:112px}
+}
+/* V126: Sync-Zustand am Pfeil statt Leiste/Karte */
+.icon-btn.sync .dot{display:none}
+.icon-btn.sync.st-warte{color:var(--warn,#d98a2b)}
+.icon-btn.sync.st-stoerung{color:var(--bad,#c0392f)}
+.speicher-banner{left:auto!important;right:12px;top:calc(var(--topbar-h) + var(--sat) + 6px);width:auto;max-width:calc(100vw - 24px);padding:5px 6px 5px 12px;gap:8px;border-radius:10px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--bad,#c0392f) 10%,var(--surface));color:var(--bad,#c0392f);box-shadow:var(--nb-sh-h)}
+.speicher-banner span{flex:none}
+.speicher-banner button{min-height:28px;padding:0 10px;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:12px}
+/* V125: Fortschritt schlicht als grüne Linie */
+.ns-fortschritt{display:block;padding:2px 0 9px}
+.ns-fortschritt.aus{padding:0}
+.ns-fortschritt .ns-zahl{font-size:12.5px;color:var(--ink-2)}
+.ns-fortschritt .ns-zahl b{font-size:13.5px;color:var(--ink)}
+.ns-fortschritt.fertig .ns-zahl{color:var(--good,#1f8a53)}
+.ns-fortschritt>i.ns-balken{height:3px;bottom:0;background:var(--good,#1f8a53)}
+.ns-fortschritt:not(.aus)::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--line-soft,#f0f0ee)}
+.noten-schnell{gap:14px}
 /* V110 */
 .ohne-note-hinweis{margin:-4px 2px 14px;font-size:12.5px;color:var(--ink-2)}
 .noten-warn{margin:0 0 10px;font-size:13px;line-height:1.45}
@@ -3601,6 +3647,48 @@ input:focus,select:focus,textarea:focus{background:var(--surface)!important}
 .main .btn:not(.primary):not(.danger):not(.ghost):not(.sm):not(.seg){background:var(--nb-card)!important;box-shadow:inset 0 0 0 1px rgba(55,53,47,.16)!important;border:0!important}
 @media(prefers-color-scheme:dark){.main .btn:not(.primary):not(.danger):not(.ghost):not(.sm):not(.seg){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}}
 .main .segmented{background:var(--nb-soft)!important}
+
+/* V123: Gesprächsnotizen neben der Mappe */
+.mappe-notiz{background:var(--surface);border-radius:16px;box-shadow:var(--nb-sh-h);z-index:30}
+.mn-kopf{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.mn-titel{font-weight:650;font-size:15px}.mn-stand{flex:1;font-size:12px;color:var(--ink-3);text-align:right}
+.mn-pfeil{width:9px;height:9px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(-135deg);margin:4px 2px 0}
+.mappe-notiz.offen .mn-pfeil{transform:rotate(45deg);margin-top:-4px}
+.mn-body{display:none;flex-direction:column;gap:12px;padding:0 16px 16px}
+.mappe-notiz.offen .mn-body{display:flex}
+.mn-reihe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+.mn-feld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.mn-feld input,.mn-feld select,.mn-feld textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--nb-soft);border:0;border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box;min-height:44px}
+.mn-feld textarea{resize:vertical;min-height:76px;line-height:1.45}
+.mn-feld input:focus,.mn-feld select:focus,.mn-feld textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(--surface)}
+.mn-aktionen{display:flex;gap:8px}.mn-aktionen .btn{flex:1}
+.mn-hinweis{font-size:12px;color:var(--ink-3);line-height:1.4}
+/* V126: unter 1100 px stehen die Notizen direkt unter der Mappe – gleiche Seite, nichts schwebt darüber */
+@media(max-width:1099px){
+ .mappe-notiz{position:static;margin:8px 0 24px;box-shadow:var(--nb-sh);scroll-margin-top:calc(var(--topbar-h) + var(--sat) + 12px)}
+ .mappe-notiz .mn-body{display:flex}.mappe-notiz .mn-kopf{cursor:default;pointer-events:none}.mappe-notiz .mn-pfeil{display:none}
+}
+@media(min-width:1100px){
+ .mappe-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+ .mappe-notiz{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+ .mappe-notiz .mn-body{display:flex}.mappe-notiz .mn-kopf{cursor:default;pointer-events:none}.mappe-notiz .mn-pfeil{display:none}
+}
+.main .lesson-kachel .lk-top{flex-wrap:wrap;row-gap:2px}.main .lesson-kachel .lk-nr,.main .lesson-kachel .lk-zeit{white-space:nowrap}
+.main .mappe-fach{background:var(--surface)!important;box-shadow:var(--nb-sh)!important}
+.main .mappe-fach .mf-kopf b{color:var(--kc)}
+.main .mp-note{background:var(--nb-soft)!important}
+@media(min-width:1100px){.mappe-notiz{top:72px!important}}
+/* V123: Stundenkacheln unter „Heute“ besser sichtbar */
+.main .lesson-kachel{padding:16px 14px 12px!important;border-radius:14px;min-height:118px}
+.main .lesson-kachel::before{display:block!important;content:"";position:absolute;left:0;right:0;top:0;bottom:auto;width:auto;height:4px;background:var(--kc)}
+.main .lesson-kachel .lk-titel{font-size:16px;color:var(--ink)}
+.main .lesson-kachel .lk-sub,.main .lesson-kachel .lk-craft{color:var(--ink-2)}
+.main .lesson-kachel.vorbei{opacity:1!important}
+.main .lesson-kachel.vorbei::before{opacity:.45}
+.main .lesson-kachel.vorbei .lk-top::after{content:"vorbei";margin-left:auto;font-size:11px;font-weight:600;color:var(--ink-3)}
+.main .lesson-kachel.vorbei .lk-titel{color:var(--ink-2)}
+.main .lesson-kachel.jetzt{box-shadow:0 0 0 2px var(--kc),0 8px 22px color-mix(in srgb,var(--kc) 20%,transparent)!important}
+.main .lesson-kachel.jetzt .lk-jetzt{background:var(--kc);color:#fff}
 </style>
 </head>
 <body>
@@ -3743,7 +3831,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V122';
+var APP_VERSION = 'V126';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -4072,7 +4160,8 @@ var Krypto = {
         var tx = db.transaction('kv', 'readonly'), rq = tx.objectStore('kv').get('ek:' + uid);
         rq.onsuccess = function () {
           var v = rq.result;
-          if (v && v.k && v.tag === todayISO()) resolve(v.k);
+          /* V126: gilt bis einschließlich bisTag (1, 7 oder 30 Tage je Gerät); alte Einträge: nur heute */
+          if (v && v.k && (v.bisTag ? todayISO() <= v.bisTag && v.tag <= todayISO() : v.tag === todayISO())) resolve(v.k);
           else { if (v) self._tagLoeschen(db, uid); resolve(null); }
         };
         rq.onerror = function () { resolve(null); };
@@ -4084,7 +4173,7 @@ var Krypto = {
     return new Promise(function (resolve) {
       try {
         var tx = db.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put({ k: key, tag: todayISO() }, 'ek:' + uid);
+        tx.objectStore('kv').put({ k: key, tag: todayISO(), bisTag: Krypto.bisTag() }, 'ek:' + uid);
         tx.oncomplete = function () { resolve(true); };
         tx.onabort = tx.onerror = function () { resolve(false); };
       } catch (e) { resolve(false); }
@@ -4116,6 +4205,10 @@ var Krypto = {
     delete this._keys[uid];
     this._tagLoeschen(db, uid);
   },
+  /* V126: Wie lange die Anmeldung auf diesem Gerät gilt (Tage, 1 = bis Mitternacht). */
+  tage: function () { var t = Number(LS.get('anmeldeTage', 1)); return t === 7 || t === 30 ? t : 1; },
+  bisTag: function () { var d = new Date(todayISO() + 'T12:00:00'); d.setDate(d.getDate() + this.tage() - 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+  dauerUebernehmen: function (uid, db) { var k = this._keys[uid]; return k ? this._tagMerken(db, uid, k) : Promise.resolve(false); },
   verwerfenPruefen: function (uid) { var v = !!this._verworfen[uid]; delete this._verworfen[uid]; return v; },
 
   istVerpackt: function (v) { return !!(v && typeof v === 'object' && v.enc === 1 && v.iv && v.c); },
@@ -7521,7 +7614,10 @@ function authDailyUserId_() {
 function anmeldungHeuteBestaetigt_() {
   if (!taeglicheAnmeldungAktiv_()) return true;
   var uid = authDailyUserId_();
-  return !!uid && A.LS.get('authDaily.' + uid, '') === A.todayISO();
+  if (!uid) return false;
+  var war = A.LS.get('authDaily.' + uid, ''); if (!war) return false;
+  /* V126: Bestätigung gilt so lange wie unter „Anmeldung“ eingestellt */
+  return war <= A.todayISO() && A.todayISO() <= (function () { var d = new Date(war + 'T12:00:00'); d.setDate(d.getDate() + A.Krypto.tage() - 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
 }
 function anmeldungHeuteMerken_() {
   var uid = authDailyUserId_();
@@ -9295,8 +9391,28 @@ window.toast = function (msg, isError, aktion) {
 };
 
 var syncSpinAn_ = false, syncSpinTimer_ = null;
+/* V126: Der Pfeil selbst zeigt den Zustand – normal = alles übertragen, orange = Änderungen warten, rot = Server nicht erreichbar/Fehler oder Änderungen warten länger als 30 Min. */
+var SYNC_STATUS_ = 'off';
+function syncPfeilFarbe_() {
+  try {
+    var b = document.getElementById('btnSync'); if (!b) return;
+    var n = 0, min = 0, netz = false, st = SYNC_STATUS_;
+    if (!VORSCHAU_AKTIV && A.Sync && A.Sync.configured && A.Sync.configured()) {
+      n = A.Sync.pendingCount() || 0; netz = !!A.Sync.netzFehler;
+      var ae = syncWarteAeltest_(); min = ae ? (Date.now() - new Date(ae).getTime()) / 60000 : 0;
+    }
+    var rot = st === 'err' || (n > 0 && (netz || min >= 30));
+    var orange = !rot && (n > 0 || st === 'pending');
+    b.classList.toggle('st-stoerung', rot); b.classList.toggle('st-warte', orange);
+    var t = rot ? (n ? n + ' Änderung' + (n === 1 ? '' : 'en') + ' noch nicht übertragen – Server nicht erreichbar' : 'Abgleich gestört') : orange ? (n ? n + ' Änderung' + (n === 1 ? '' : 'en') + ' warten auf Übertragung' : 'Abgleich läuft') : 'Alles übertragen';
+    b.setAttribute('title', t); b.setAttribute('aria-label', 'Synchronisieren – ' + t);
+  } catch (e) {}
+}
+setInterval(syncPfeilFarbe_, 30000);
 window.onSyncChange = function (status) {
+  SYNC_STATUS_ = status;
   syncDot.className = 'dot ' + (status === 'busy' ? 'pending' : status);
+  syncPfeilFarbe_();
   if (status === 'busy') {
     /* Das Symbol dreht höchstens 6 Sekunden. Bei bekannter Verbindungsstörung dreht es im Hintergrund gar nicht (nur nach einem Tipp auf das Symbol). Der orange Punkt zeigt den Zustand. */
     if (!syncSpinAn_) {
@@ -9325,9 +9441,11 @@ window.onStorageChange = function (text) {
     document.documentElement.style.setProperty('--banner-h', '0px');
     return;
   }
-  el.innerHTML = '<span>' + A.esc(text) + '</span><button type="button">Details</button>';
+  /* V126: kleiner Kasten statt breiter roter Leiste; der volle Text steht unter „Details“. */
+  el.innerHTML = '<span>Gerätespeicher gestört</span><button type="button">Details</button>';
+  el.title = text;
   el.hidden = false;
-  document.documentElement.style.setProperty('--banner-h', el.offsetHeight + 'px');
+  document.documentElement.style.setProperty('--banner-h', '0px');
 };
 (function () {
   var b = document.getElementById('speicherBanner');
@@ -10807,43 +10925,85 @@ function mitTrend_(kursId,susId){
   return {diff:d,text:d>0.4?'steigend':(d<-0.4?'fallend':'stabil'),anzahl:e.length};
 }
 VIEWS.mappe = {
-  title: function (p) { var s = A.byId('SuS', p.id); return s ? 'Gesprächsmappe · ' + A.susName(s) : 'Gesprächsmappe'; },
+  /* V126: Gesprächsmappe und Protokoll in einem – oben die Lage auf einen Blick, darunter der Leitfaden:
+     zu jedem Thema links die Infos, rechts (bzw. darunter) die Notizen. Unten speichern. */
+  title: function (p) { var s = A.byId('SuS', p.id); return s ? 'Gespräch · ' + A.susName(s) : 'Gesprächsmappe'; },
   actions: function (p) { return '<button class="icon-btn" data-act="kind-pdf" data-sus="' + p.id + '" title="Als PDF">PDF</button>'; },
   body: function (p) {
     var s = A.byId('SuS', p.id);if (!s) return card('', empty('❓', 'Nicht gefunden.'));
-    var kl = A.byId('Klassen', s.klasseId) || {}, kurse = A.kurseDerKlasse(s.klasseId);
-    var h = '<div class="mappe-kopf"><div class="tag-eyebrow">' + A.esc(kl.name || '') + ' · Stand ' + A.fmtDate(A.todayISO()) + '</div><h1>' + A.esc(A.susName(s)) + '</h1>' +
-      '<div class="mappe-aktionen"><button class="btn small" data-act="kind-pdf" data-sus="' + s.id + '">Als PDF</button><button class="btn small primary" data-act="gespraech-neu" data-sus="' + s.id + '">Gespräch protokollieren</button></div></div>';
-    /* Leistungen */
-    h += kachelGrid_('Leistungen', kurse.map(function (k) {
-      var g = A.gesamtnote(k, s.id), ma = A.mitarbeitBewertung(k.id, s.id), tr = mitTrend_(k.id, s.id);
-      var ls = A.list('Leistungen', function (l) { return l.kursId === k.id; }).sort(function (a, b) { return String(b.datum || '').localeCompare(String(a.datum || '')); })
-        .map(function (l) { var n = A.noteFuer(l, s.id, k); return n === null || n === undefined ? '' : '<span class="mp-note ' + noteKlasse(n) + '">' + A.esc((l.titel || l.kategorie || '').slice(0, 22)) + ' <b>' + A.fmtNote(n, 1) + '</b></span>'; }).filter(Boolean).slice(0, 4).join('');
-      return '<div class="mappe-fach" style="--kc:' + A.kursFarbe(k) + '"><div class="mf-kopf"><b>' + A.esc(k.fach) + '</b><span class="mf-ges ' + noteKlasse(g.note) + '">' + A.fmtNote(g.note, 1) + '</span></div>' +
-        '<div class="mf-zeile">Zeugnis-Tendenz <b>' + (A.rundeNote(g.note) === null ? '–' : A.rundeNote(g.note)) + '</b> · Mitarbeit <b>' + (ma ? A.fmtNote(ma.note, 1) : '–') + '</b>' + (tr ? ' <span class="mf-trend ' + tr.text + '">' + (tr.text === 'steigend' ? '↗' : (tr.text === 'fallend' ? '↘' : '→')) + ' ' + tr.text + '</span>' : '') + '</div>' +
-        (ls ? '<div class="mf-noten">' + ls + '</div>' : '<div class="mf-zeile muted">noch keine Noten</div>') + '</div>';
-    }).join(''));
-    /* Arbeitsverhalten */
-    var av = [];
-    kurse.forEach(function (k) { var bil = A.checkBilanzSus(k.id, s.id), t = []; Object.keys(bil).forEach(function (n) { if (bil[n].f) t.push(n + ' ' + bil[n].f + '×'); }); if (t.length) av.push('<div class="mp-zeile"><b>' + A.esc(k.fach) + '</b><span>vergessen: ' + A.esc(t.join(', ')) + '</span></div>'); });
-    var straf = 0; kurse.forEach(function (k) { straf += A.strafAufgaben(k.id, s.id).filter(function (a) { return !a.erledigt; }).length; });
-    if (straf) av.push('<div class="mp-zeile"><b>Strafarbeiten</b><span>' + straf + ' offen</span></div>');
-    h += '<section class="kachel-sektion"><div class="kachel-sektion-titel">Arbeitsverhalten</div><div class="mappe-box">' + (av.join('') || '<div class="mp-zeile muted">Keine Auffälligkeiten erfasst.</div>') + '</div></section>';
-    /* Beobachtungen */
-    var beo = beobachtungenAlle_().filter(function (x) { return x && x.susId === s.id; }).sort(function (a, b) { return String(b.zeit || '').localeCompare(String(a.zeit || '')); }).slice(0, 8);
-    h += '<section class="kachel-sektion"><div class="kachel-sektion-titel">Beobachtungen</div><div class="mappe-box">' + (beo.map(function (x) { return '<div class="mp-zeile"><b>' + A.fmtDateShort(String(x.zeit || '').slice(0, 10)) + '</b><span>' + A.esc((x.typ ? x.typ + ': ' : '') + (x.text || '')) + '</span></div>'; }).join('') || '<div class="mp-zeile muted">Noch keine Beobachtungen.</div>') + '</div></section>';
-    /* Förderziele */
-    var ziele = foerderzieleFuer_(s.id, false);
-    h += '<section class="kachel-sektion"><div class="kachel-sektion-titel">Förderziele</div><div class="mappe-box">' + (ziele.map(function (z) { return '<div class="mp-zeile"><b>' + A.esc(z.bereich || 'Ziel') + '</b><span>' + A.esc(z.text || '') + (z.bis ? ' · bis ' + A.fmtDateShort(z.bis) : '') + '</span></div>'; }).join('') || '<div class="mp-zeile muted">Keine offenen Förderziele.</div>') + '</div></section>';
-    /* Elternkontakte */
-    var ko = elternVerlaufFuerSus_(s.id).slice(0, 6);
-    h += '<section class="kachel-sektion"><div class="kachel-sektion-titel">Bisherige Elternkontakte</div><div class="mappe-box">' + (ko.map(function (x) { return '<div class="mp-zeile"><b>' + A.fmtDateShort(String(x.zeit || '').slice(0, 10)) + '</b><span>' + A.esc((x.anlass || x.punkt || 'Kontakt') + (x.status ? ' · ' + x.status : '')) + '</span></div>'; }).join('') || '<div class="mp-zeile muted">Noch keine Kontakte erfasst.</div>') + '</div></section>';
+    var kl = A.byId('Klassen', s.klasseId) || {}, d = mappeDaten_(s), e = gnEntwurf_(s.id);
+    var arten = ['Elterngespräch', 'Telefonat', 'E-Mail / Brief', 'Tür-und-Angel-Gespräch', 'Elternabend'];
+    function zeilen(arr, leer) { return '<div class="mappe-box">' + (arr.map(function (z) { return '<div class="mp-zeile"><b>' + A.esc(z.label) + '</b><span>' + A.esc(z.text) + '</span></div>'; }).join('') || '<div class="mp-zeile muted">' + A.esc(leer) + '</div>') + '</div>'; }
+    function notiz(key, ph) { return '<label class="gt-notiz"><span>Notizen</span><textarea data-gn="' + key + '" rows="3" placeholder="' + A.esc(ph || '') + '">' + A.esc(e[key] || '') + '</textarea></label>'; }
+    function thema(nr, titel, info, key, ph) {
+      return '<section class="gt' + (info ? '' : ' ohne-info') + '"><div class="gt-kopf"><span class="gt-nr">' + nr + '</span>' + A.esc(titel) + '</div>' +
+        '<div class="gt-inhalt">' + (info ? '<div class="gt-info">' + info + '</div>' : '') + notiz(key, ph) + '</div></section>';
+    }
+    var h = '<div class="gesp" data-gn-sus="' + s.id + '">';
+    h += '<div class="mappe-kopf"><div class="tag-eyebrow">' + A.esc(kl.name || '') + ' · Stand ' + A.fmtDate(A.todayISO()) + '</div><h1>' + A.esc(A.susName(s)) + '</h1></div>';
+    /* Auf einen Blick */
+    h += '<div class="gb-reihe">' + d.blick.map(function (b) { return '<div class="gb-kachel' + (b.ton ? ' ' + b.ton : '') + '"><span>' + A.esc(b.label) + '</span><b>' + A.esc(b.wert) + '</b>' + (b.sub ? '<small>' + A.esc(b.sub) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    /* Gespräch: Datum, Art, Anlass */
+    h += '<section class="gt gt-start"><div class="gt-kopf">Gespräch</div><div class="gt-meta">' +
+      '<label class="mn-feld"><span>Datum</span><input type="date" data-gn="datum" value="' + A.esc(e.datum) + '"></label>' +
+      '<label class="mn-feld"><span>Art</span><select data-gn="art">' + arten.map(function (a) { return '<option' + (a === e.art ? ' selected' : '') + '>' + A.esc(a) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="mn-feld gt-anlass"><span>Anlass</span><input type="text" data-gn="anlass" value="' + A.esc(e.anlass) + '" placeholder="z. B. Leistungsstand, Hausaufgaben"></label></div></section>';
     /* Leitfaden */
-    h += '<section class="kachel-sektion"><div class="kachel-sektion-titel">Gesprächsleitfaden</div><div class="mappe-leitfaden">' +
-      ['Stärken – womit beginnen?', 'Entwicklungsfelder – was ist uns wichtig?', 'Sicht der Eltern / des Kindes', 'Vereinbarungen – wer macht was bis wann?'].map(function (t) { return '<div class="ml-feld"><b>' + t + '</b><div class="ml-linien"></div></div>'; }).join('') + '</div></section>';
-    return h;
+    h += thema(1, 'Stärken', zeilen(d.staerken, 'Noch nichts Auffälliges erfasst – Beobachtungen ergänzen.'), 'staerken', 'Womit beginnen? Was läuft gut?');
+    h += thema(2, 'Leistungsstand', '<div class="nkachel-grid gt-faecher">' + (d.faecher.map(function (f) {
+      return '<div class="mappe-fach" style="--kc:' + f.farbe + '"><div class="mf-kopf"><b>' + A.esc(f.fach) + '</b><span class="mf-ges ' + noteKlasse(f.note) + '">' + A.fmtNote(f.note, 1) + '</span></div>' +
+        '<div class="mf-zeile">Zeugnis-Tendenz <b>' + (f.zt === null ? '–' : f.zt) + '</b> · Mitarbeit <b>' + (f.ma === null ? '–' : A.fmtNote(f.ma, 1)) + '</b>' + (f.trend ? ' <span class="mf-trend ' + f.trend + '">' + (f.trend === 'steigend' ? '↗' : (f.trend === 'fallend' ? '↘' : '→')) + ' ' + f.trend + '</span>' : '') + '</div>' +
+        (f.noten.length ? '<div class="mf-noten">' + f.noten.slice(0, 4).map(function (n) { return '<span class="mp-note ' + noteKlasse(n.n) + '">' + A.esc(n.t.slice(0, 22)) + ' <b>' + A.fmtNote(n.n, 1) + '</b></span>'; }).join('') + '</div>' : '<div class="mf-zeile muted">noch keine Noten</div>') + '</div>';
+    }).join('') || '<div class="mp-zeile muted">Kein Fach angelegt.</div>') + '</div>', 'leistung', 'Was ist uns bei den Leistungen wichtig?');
+    h += thema(3, 'Arbeitsverhalten', zeilen(d.arbeit, 'Keine Auffälligkeiten erfasst.'), 'arbeit', 'Hausaufgaben, Material, Mitarbeit …');
+    h += thema(4, 'Verhalten & Beobachtungen', zeilen(d.beobachtungen, 'Noch keine Beobachtungen.'), 'verhalten', 'Was ist uns aufgefallen?');
+    h += thema(5, 'Sicht der Eltern / des Kindes', '', 'sicht', 'Was berichten Eltern und Kind?');
+    h += thema(6, 'Vereinbarungen & Förderziele', zeilen(d.ziele, 'Keine offenen Förderziele.') + '<label class="mn-feld gt-wv"><span>Wiedervorlage (optional)</span><input type="date" data-gn="wv" value="' + A.esc(e.wv) + '"></label>', 'vereinbarung', 'Wer macht was bis wann?');
+    /* Speichern */
+    h += '<div class="gesp-leiste"><span class="mn-stand">' + A.esc(gnStand_(e)) + '</span><button type="button" class="btn" data-act="mappe-notiz-verwerfen" data-sus="' + s.id + '">Verwerfen</button><button type="button" class="btn primary" data-act="mappe-notiz-speichern" data-sus="' + s.id + '"><span class="btn-lang">Gespräch </span>speichern</button></div>';
+    /* Frühere Gespräche */
+    h += '<section class="kachel-sektion"><div class="kachel-sektion-titel">Bisherige Elternkontakte</div><div class="mappe-box">' + (d.kontakte.map(function (x) {
+      return '<div class="mp-zeile"><b>' + A.esc(x.label) + '</b><span>' + A.esc(x.text) + (x.sub ? '<small class="mp-sub">' + A.esc(x.sub) + '</small>' : '') + '</span></div>';
+    }).join('') || '<div class="mp-zeile muted">Noch keine Kontakte erfasst.</div>') + '</div></section>';
+    return h + '</div>';
   }
 };
+/* V126: Alle Infos für Mappe und PDF an einer Stelle */
+function mappeDaten_(s) {
+  var kurse = A.kurseDerKlasse(s.klasseId), d = { faecher: [], staerken: [], arbeit: [], beobachtungen: [], ziele: [], kontakte: [], blick: [] };
+  kurse.forEach(function (k) {
+    var g = A.gesamtnote(k, s.id), ma = A.mitarbeitBewertung(k.id, s.id), tr = mitTrend_(k.id, s.id);
+    var noten = A.list('Leistungen', function (l) { return l.kursId === k.id; }).sort(function (a, b) { return String(b.datum || '').localeCompare(String(a.datum || '')); })
+      .map(function (l) { var n = A.noteFuer(l, s.id, k); return n === null || n === undefined ? null : { t: String(l.titel || l.kategorie || 'Leistung'), n: n }; }).filter(Boolean);
+    d.faecher.push({ fach: k.fach || 'Fach', farbe: A.kursFarbe(k), note: g.note, zt: A.rundeNote(g.note), ma: ma ? ma.note : null, trend: tr ? tr.text : '', noten: noten });
+  });
+  var mitNote = d.faecher.filter(function (f) { return f.note !== null && f.note !== undefined && !isNaN(f.note); });
+  mitNote.slice().sort(function (a, b) { return a.note - b.note; }).filter(function (f) { return f.note <= 2.5; }).forEach(function (f) { d.staerken.push({ label: f.fach, text: 'steht bei ' + A.fmtNote(f.note, 1) + (f.trend === 'steigend' ? ', Tendenz steigend' : '') }); });
+  d.faecher.forEach(function (f) { if (f.trend === 'steigend' && !(f.note <= 2.5)) d.staerken.push({ label: f.fach, text: 'Mitarbeit steigend' }); });
+  var beo = beobachtungenAlle_().filter(function (x) { return x && x.susId === s.id; }).sort(function (a, b) { return String(b.zeit || '').localeCompare(String(a.zeit || '')); });
+  beo.filter(function (x) { return /positiv/i.test(x.typ || ''); }).slice(0, 4).forEach(function (x) { d.staerken.push({ label: A.fmtDateShort(String(x.zeit || '').slice(0, 10)), text: x.text || '' }); });
+  beo.filter(function (x) { return !/positiv/i.test(x.typ || ''); }).slice(0, 8).forEach(function (x) { d.beobachtungen.push({ label: A.fmtDateShort(String(x.zeit || '').slice(0, 10)), text: (x.typ ? x.typ + ': ' : '') + (x.text || '') }); });
+  var vergessen = 0, straf = 0;
+  kurse.forEach(function (k) {
+    var bil = A.checkBilanzSus(k.id, s.id), t = [];
+    Object.keys(bil).forEach(function (n) { var f = Number(bil[n].f || 0); if (f > 0) { t.push(n + ' ' + f + '×'); vergessen += f; } });
+    if (t.length) d.arbeit.push({ label: k.fach, text: 'vergessen: ' + t.join(', ') });
+    straf += A.strafAufgaben(k.id, s.id).filter(function (a) { return !a.erledigt; }).length;
+  });
+  if (straf) d.arbeit.push({ label: 'Strafarbeiten', text: straf + ' offen' });
+  foerderzieleFuer_(s.id, false).forEach(function (z) { d.ziele.push({ label: z.bereich || 'Ziel', text: (z.text || '') + (z.bis ? ' · bis ' + A.fmtDateShort(z.bis) : '') }); });
+  var ko = elternVerlaufFuerSus_(s.id);
+  ko.slice(0, 6).forEach(function (x) { d.kontakte.push({ label: A.fmtDateShort(String(x.zeit || '').slice(0, 10)), text: (x.anlass || x.punkt || 'Kontakt') + (x.status ? ' · ' + x.status : ''), sub: x.notiz ? String(x.notiz) + (x.wiedervorlage ? '\nWiedervorlage: ' + A.fmtDateShort(x.wiedervorlage) : '') : '' }); });
+  /* Auf einen Blick */
+  var schnitt = mitNote.length ? mitNote.reduce(function (a, f) { return a + f.note; }, 0) / mitNote.length : null;
+  var schwach = mitNote.slice().sort(function (a, b) { return b.note - a.note; })[0];
+  d.blick.push({ label: 'Schnitt', wert: schnitt === null ? '–' : A.fmtNote(schnitt, 1), sub: mitNote.length + ' Fäch' + (mitNote.length === 1 ? '' : 'er'), ton: schnitt === null ? '' : (schnitt <= 2.5 ? 'gut' : (schnitt >= 3.75 ? 'schlecht' : '')) });
+  d.blick.push({ label: 'Schwächstes', wert: schwach ? A.fmtNote(schwach.note, 1) : '–', sub: schwach ? schwach.fach : '', ton: schwach && schwach.note >= 3.75 ? 'schlecht' : '' });
+  d.blick.push({ label: 'Vergessen', wert: String(vergessen), sub: vergessen ? 'HA / Material' : 'nichts erfasst', ton: vergessen >= 5 ? 'schlecht' : '' });
+  d.blick.push({ label: 'Strafarbeiten', wert: String(straf), sub: 'offen', ton: straf ? 'schlecht' : '' });
+  d.blick.push({ label: 'Letzter Kontakt', wert: ko.length ? A.fmtDateShort(String(ko[0].zeit || '').slice(0, 10)) : '–', sub: ko.length ? String(ko[0].anlass || 'Kontakt').slice(0, 28) : 'noch keiner' });
+  return d;
+}
 
 /* =====================================================================
    V94: Punkte pro Aufgabe
@@ -10912,6 +11072,7 @@ function konferenzPdfBlob_(klasseId){
    ===================================================================== */
 function syncWarteAeltest_(){try{return A.Sync.aeltesteWartende?A.Sync.aeltesteWartende():'';}catch(e){return '';}}
 function syncHinweisHTML_(){
+  return ''; /* V126: statt Karte unter „Heute“ färbt sich der Sync-Pfeil oben (orange = wartet, rot = Störung) */
   if(VORSCHAU_AKTIV||!A.Sync.configured())return '';
   var n=A.Sync.pendingCount();if(!n)return '';
   var ae=syncWarteAeltest_(),min=ae?Math.round((Date.now()-new Date(ae).getTime())/60000):0;
@@ -11052,7 +11213,7 @@ VIEWS.sus = {
     var kurse = A.kurseDerKlasse(klasse.id);
     var card = kartenSammler_();
 
-    var h = '<div class="profile-head"><div class="profile-eyebrow">'+A.esc(klasse.name)+'</div><h1>'+A.esc(A.susName(s))+'</h1><div class="profile-head-actions"><button class="btn" data-act="eltern-nachricht" data-sus="'+s.id+'">Elternnachricht</button><button class="btn" data-act="gespraech-neu" data-sus="'+s.id+'">Gespräch protokollieren</button><button class="btn" data-act="mappe-open" data-sus="'+s.id+'">Gesprächsmappe</button><button class="btn" data-act="straf-neu" data-sus="'+s.id+'">Strafarbeit</button><button class="btn" data-act="teilnahme" data-sus="'+s.id+'">'+(A.istVkl(s.id)?'VKL · ':'')+'Teilnahme</button><button class="btn" data-act="prognose" data-sus="'+s.id+'">Was brauche ich für …?</button></div></div>';
+    var h = '<div class="profile-head"><div class="profile-eyebrow">'+A.esc(klasse.name)+'</div><h1>'+A.esc(A.susName(s))+'</h1><div class="profile-head-actions"><button class="btn" data-act="eltern-nachricht" data-sus="'+s.id+'">Elternnachricht</button><button class="btn" data-act="gespraech-neu" data-sus="'+s.id+'">Elterngespräch</button><button class="btn" data-act="straf-neu" data-sus="'+s.id+'">Strafarbeit</button><button class="btn" data-act="teilnahme" data-sus="'+s.id+'">'+(A.istVkl(s.id)?'VKL · ':'')+'Teilnahme</button><button class="btn" data-act="prognose" data-sus="'+s.id+'">Was brauche ich für …?</button></div></div>';
     var timelineFilter=(ui.timelineFilterBySus&&ui.timelineFilterBySus[s.id])||'all';
     h += card('Seit letztem Mal', susSeitLetztemHTML_(s.id));
     h += card('Verlauf', susTimelineHTML_(s.id,timelineFilter));
@@ -11366,7 +11527,9 @@ VIEWS.leistung = {
     }).join('');
 
     var schnellAn = A.LS.get('notenSchnell', true) !== false;
-    h += '<div class="noten-schnell"><div class="ns-fortschritt" id="nsFortschritt"></div>' +
+    var fortAn = A.LS.get('notenFortschritt', true) !== false;
+    h += '<div class="noten-schnell"><div class="ns-fortschritt' + (fortAn ? '' : ' aus') + '" id="nsFortschritt"></div>' +
+      '<label class="ns-toggle"><input type="checkbox" data-noten-fortschritt' + (fortAn ? ' checked' : '') + '> Fortschritt</label>' +
       (!mitPunkten ? '<label class="ns-toggle"><input type="checkbox" data-noten-schnell' + (schnellAn ? ' checked' : '') + '> Automatisch weiter</label>' : '') + '</div>' +
       '<div class="ns-tipp">' + (mitPunkten ? 'Enter oder „Weiter“ springt zum nächsten Kind. ↑ ↓ wechseln.' : 'Mit „Automatisch weiter“ springt die Eingabe nach einer fertigen Note (z. B. 2, 2,5, 2-, 2+) zum nächsten Kind. Für 1,5 o. Ä. einfach weitertippen – die App wartet kurz.') + '</div>';
     h += notenKontextLeiste_(nk);
@@ -11529,7 +11692,7 @@ VIEWS.mehr = {
       '<button class="row" data-act="heute-anpassen"><div class="row-main"><div class="row-title">Startseite anpassen</div><div class="row-sub">Blöcke unter „Heute“ verschieben oder ausblenden</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="startseite"><div class="row-main"><div class="row-title">Startseite</div><div class="row-sub">' + ({heute:'Heute',plan:'Stundenplan',klassen:'Klassen',noten:'Noten'}[A.cfg('startseite')||'heute']) + '</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="auto-lock"><div class="row-main"><div class="row-title">Automatisch sperren</div><div class="row-sub">' + (A.cfg('autoLockMin') ? 'nach ' + A.cfg('autoLockMin') + ' Minute(n) im Hintergrund' : 'aus') + '</div></div><div class="chev">›</div></button>' +
-      '<button class="row" data-act="daily-login"><div class="row-main"><div class="row-title">Anmeldung</div><div class="row-sub">' + (taeglicheAnmeldungAktiv_() ? 'einmal pro Tag bestätigen' : 'gespeicherte Sitzung direkt öffnen') + '</div></div><div class="chev">›</div></button>' +
+      '<button class="row" data-act="daily-login"><div class="row-main"><div class="row-title">Anmeldung</div><div class="row-sub">' + (A.Krypto.tage() === 1 ? 'gilt bis Mitternacht' : 'bleibt ' + A.Krypto.tage() + ' Tage angemeldet') + '</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="biometrie"><div class="row-main"><div class="row-title">Face ID / Touch ID</div>' +
         '<div class="row-sub"><span class="security-status"><i class="security-dot ' + (biometrieAktiv() ? 'on' : '') + '"></i>' +
         (biometrieAktiv() ? 'Schnellanmeldung auf diesem Gerät aktiv' : 'nicht eingerichtet') +
@@ -13422,7 +13585,7 @@ function pdfBuildMultiPageFile_(contentBytesList, pageW, pageH) {
   var n = pages.length;
   var firstPageObj = 3;
   var fontObj = firstPageObj + n;
-  var firstContentObj = fontObj + 1;
+  var firstContentObj = fontObj + 2; /* V124: F1 Helvetica, F2 Helvetica-Bold */
   var maxObj = firstContentObj + n - 1;
   var kids = [];
   for (var k = 0; k < n; k++) kids.push((firstPageObj + k) + ' 0 R');
@@ -13434,10 +13597,11 @@ function pdfBuildMultiPageFile_(contentBytesList, pageW, pageH) {
   for (var i = 0; i < n; i++) {
     var pageObj = firstPageObj + i;
     var contentObj = firstContentObj + i;
-    obj(pageObj, pdfAsciiBytes_('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfNum_(pageW) + ' ' + pdfNum_(pageH) + '] /Resources << /Font << /F1 ' + fontObj + ' 0 R >> >> /Contents ' + contentObj + ' 0 R >>'));
+    obj(pageObj, pdfAsciiBytes_('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfNum_(pageW) + ' ' + pdfNum_(pageH) + '] /Resources << /Font << /F1 ' + fontObj + ' 0 R /F2 ' + (fontObj + 1) + ' 0 R >> >> /Contents ' + contentObj + ' 0 R >>'));
   }
 
   obj(fontObj, pdfAsciiBytes_('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
+  obj(fontObj + 1, pdfAsciiBytes_('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
 
   for (var j = 0; j < n; j++) {
     var bytes = pages[j];
@@ -13656,78 +13820,172 @@ function notenVerlaufHTML_(kurs, susId) {
 
 /* V51: Kind-Übersicht als PDF (A4 hoch) für Elterngespräch und Notenkonferenz */
 function kindPdfBlob_(susId) {
+  /* V124: PDF im gleichen Look wie die Gesprächsmappe am Bildschirm
+     (Kopf, Fach-Karten mit Kursfarbe, graue Boxen, Notizfelder). */
   var sus = A.byId('SuS', susId);
   if (!sus) throw new Error('Schüler:in nicht gefunden.');
   var klasse = A.byId('Klassen', sus.klasseId) || {};
-  var W = 595.28, H = 841.89, M = 40, maxW = W - 2 * M;
-  var pages = [], cmd = '', y = 0;
+  var W = 595.28, H = 841.89, M = 44, maxW = W - 2 * M, UNTEN = 58;
+  var C = { ink: '#37352f', ink2: '#787774', ink3: '#9b9a97', soft: '#f5f5f3', line: '#e6e6e3', accent: '#3f5bd9', good: '#1f8a53', bad: '#c0392f', regel: '#dcdcd8' };
+  var pages = [], cmd = '', y = 0, name = A.susName(sus), stand = A.fmtDate(A.todayISO());
+  function rgb(hex) { var h = String(hex || '#000').replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1'); var n = parseInt(h, 16); if (isNaN(n)) n = 0; return pdfNum_(((n >> 16) & 255) / 255) + ' ' + pdfNum_(((n >> 8) & 255) / 255) + ' ' + pdfNum_((n & 255) / 255); }
+  function breite(t, s, fett) { return pdfApproxTextWidth_(t, s) * (fett ? 1.07 : 1); }
+  function T(text, x, yy, s, farbe, fett, align) {
+    text = String(text == null ? '' : text); var tx = x, w = breite(text, s, fett);
+    if (align === 'right') tx -= w; else if (align === 'center') tx -= w / 2;
+    return 'BT /' + (fett ? 'F2' : 'F1') + ' ' + pdfNum_(s) + ' Tf ' + rgb(farbe || C.ink) + ' rg 1 0 0 1 ' + pdfNum_(tx) + ' ' + pdfNum_(yy) + ' Tm (' + pdfEscText_(text) + ') Tj ET\n';
+  }
+  function rr(x, yy, w, h, r, fill, stroke) {
+    var k = 0.5523 * r, x2 = x + w, y2 = yy + h, p = '';
+    p += pdfNum_(x + r) + ' ' + pdfNum_(yy) + ' m ' + pdfNum_(x2 - r) + ' ' + pdfNum_(yy) + ' l ';
+    p += pdfNum_(x2 - r + k) + ' ' + pdfNum_(yy) + ' ' + pdfNum_(x2) + ' ' + pdfNum_(yy + r - k) + ' ' + pdfNum_(x2) + ' ' + pdfNum_(yy + r) + ' c ';
+    p += pdfNum_(x2) + ' ' + pdfNum_(y2 - r) + ' l ' + pdfNum_(x2) + ' ' + pdfNum_(y2 - r + k) + ' ' + pdfNum_(x2 - r + k) + ' ' + pdfNum_(y2) + ' ' + pdfNum_(x2 - r) + ' ' + pdfNum_(y2) + ' c ';
+    p += pdfNum_(x + r) + ' ' + pdfNum_(y2) + ' l ' + pdfNum_(x + r - k) + ' ' + pdfNum_(y2) + ' ' + pdfNum_(x) + ' ' + pdfNum_(y2 - r + k) + ' ' + pdfNum_(x) + ' ' + pdfNum_(y2 - r) + ' c ';
+    p += pdfNum_(x) + ' ' + pdfNum_(yy + r) + ' l ' + pdfNum_(x) + ' ' + pdfNum_(yy + r - k) + ' ' + pdfNum_(x + r - k) + ' ' + pdfNum_(yy) + ' ' + pdfNum_(x + r) + ' ' + pdfNum_(yy) + ' c h ';
+    var op = fill && stroke ? 'B' : (fill ? 'f' : 'S');
+    return (fill ? rgb(fill) + ' rg ' : '') + (stroke ? rgb(stroke) + ' RG 0.6 w ' : '') + p + op + '\n';
+  }
+  function linie(x1, yy, x2, farbe, w) { return rgb(farbe) + ' RG ' + pdfNum_(w || 0.5) + ' w ' + pdfNum_(x1) + ' ' + pdfNum_(yy) + ' m ' + pdfNum_(x2) + ' ' + pdfNum_(yy) + ' l S\n'; }
+  function umbruch(text, s, br, fett) {
+    var out = [];
+    String(text || '').split(/\n/).forEach(function (absatz) {
+      var woerter = absatz.split(/\s+/).filter(Boolean), z = '';
+      if (!woerter.length) { out.push(''); return; }
+      woerter.forEach(function (w) {
+        var t = z ? z + ' ' + w : w;
+        if (z && breite(t, s, fett) > br) { out.push(z); z = w; } else z = t;
+        while (breite(z, s, fett) > br && z.length > 4) { var cut = Math.max(4, Math.floor(z.length * br / breite(z, s, fett)) - 1); out.push(z.slice(0, cut)); z = z.slice(cut); }
+      });
+      if (z) out.push(z);
+    });
+    return out;
+  }
   function neueSeite() {
     if (cmd) pages.push(cmd);
-    cmd = pdfTextCmd_(A.susName(sus) + ' · ' + (klasse.name || ''), M, H - 36, 15, 'left') +
-      pdfTextCmd_('Vertraulich · Stand ' + A.fmtDateShort(A.todayISO()), W - M, H - 36, 8, 'right') +
-      '0.82 G 0.6 w ' + pdfNum_(M) + ' ' + pdfNum_(H - 46) + ' m ' + pdfNum_(W - M) + ' ' + pdfNum_(H - 46) + ' l S\n';
-    y = H - 68;
+    if (!pages.length) {
+      cmd = T('Vertraulich', W - M, H - 50, 7.5, C.ink3, true, 'right');
+      cmd += T((klasse.name ? klasse.name + ' · ' : '') + 'Stand ' + stand, M, H - 52, 8.5, C.accent, true);
+      cmd += T(name, M, H - 78, 22, C.ink, true);
+      cmd += T('Gesprächsmappe', M, H - 96, 9.5, C.ink2, false);
+      y = H - 126;
+    } else {
+      cmd = T(name + (klasse.name ? ' · ' + klasse.name : ''), M, H - 40, 9, C.ink2, true) + T('Gesprächsmappe · Stand ' + stand, W - M, H - 40, 7.5, C.ink3, false, 'right') + linie(M, H - 48, W - M, C.line, 0.5);
+      y = H - 72;
+    }
   }
-  function platz(h) { if (y - h < 50) neueSeite(); }
-  function umbruch(text, size, breite) {
-    var woerter = String(text || '').split(/\s+/), zeilen = [], z = '';
-    woerter.forEach(function (w) {
-      var t = z ? z + ' ' + w : w;
-      if (z && pdfApproxTextWidth_(t, size) > breite) { zeilen.push(z); z = w; } else z = t;
+  function platz(h) { if (y - h < UNTEN) neueSeite(); }
+  function titel(t, zusatz) { platz(40); cmd += T(t, M + 2, y, 9.5, C.ink2, true); if (zusatz) cmd += T(zusatz, W - M, y, 8, C.ink3, false, 'right'); y -= 12; }
+
+  /* Graue Box mit Zeilen (Label links, Text rechts) – bricht sauber über Seiten */
+  function box(zeilen, leerText) {
+    var PAD = 9, LW = 74, TX = M + 12 + LW, TW = maxW - 24 - LW, S = 9.5, LH = 12.6;
+    if (!zeilen.length) {
+      platz(30); cmd += rr(M, y - 26, maxW, 26, 8, C.soft) + T(leerText, M + 12, y - 16.5, 9.5, C.ink3); y -= 26 + 16; return;
+    }
+    var teil = '', start = y, innen = y - PAD;
+    function schliessen() { var h = start - (innen - PAD + 4); cmd += rr(M, start - h, maxW, h, 8, C.soft) + teil; teil = ''; }
+    zeilen.forEach(function (z, i) {
+      var t = umbruch(z.text, S, TW), sub = z.sub ? umbruch(z.sub, 8.5, TW) : [];
+      var h = t.length * LH + sub.length * 11.2 + (i ? 7 : 0);
+      if (innen - h < UNTEN) { if (teil) schliessen(); neueSeite(); start = y; innen = y - PAD; }
+      else if (i) { teil += linie(M + 12, innen - 1.5, W - M - 12, '#e8e8e5', 0.4); innen -= 7; }
+      teil += T(z.label || '', M + 12, innen - 9, 8.5, C.ink2, true);
+      t.forEach(function (l) { teil += T(l, TX, innen - 9, S, C.ink); innen -= LH; });
+      sub.forEach(function (l) { teil += T(l, TX, innen - 8.5, 8.5, C.ink2); innen -= 11.2; });
     });
-    if (z) zeilen.push(z);
-    return zeilen;
+    schliessen(); y = innen - PAD - 4 - 16;
   }
-  function ueberschrift(t) { platz(34); y -= 8; cmd += pdfTextCmd_(t, M, y, 11.5, 'left') + '0.88 G 0.5 w ' + pdfNum_(M) + ' ' + pdfNum_(y - 4) + ' m ' + pdfNum_(W - M) + ' ' + pdfNum_(y - 4) + ' l S\n'; y -= 20; }
-  function zeile(t, size, einzug) {
-    size = size || 9.5; einzug = einzug || 0;
-    umbruch(t, size, maxW - einzug).forEach(function (l) { platz(size + 5); cmd += pdfTextCmd_(l, M + einzug, y, size, 'left'); y -= size + 4.5; });
-  }
+
   neueSeite();
-
-  var kurse = A.kurseDerKlasse(sus.klasseId);
-  if (!kurse.length) zeile('Für diese Klasse ist noch kein Fach angelegt.');
-  kurse.forEach(function (k) {
-    var g = A.gesamtnote(k, susId), ma = A.mitarbeitBewertung(k.id, susId), teile = [];
-    ueberschrift(k.fach || 'Fach');
-    teile.push('Gesamt ' + (g && g.note !== null ? A.fmtNote(g.note, 1) : '–'));
-    teile.push('Zeugnis ' + (g && A.rundeNote(g.note) !== null ? A.rundeNote(g.note) : '–'));
-    teile.push('Mitarbeit ' + (ma && ma.note !== null ? A.fmtNote(ma.note, 1) : '–'));
-    zeile(teile.join('   ·   '), 10);
-    var bil = A.checkBilanzSus(k.id, susId), fehlt = [];
-    Object.keys(bil).forEach(function (p) { if (Number(bil[p].f || 0) > 0) fehlt.push(p + ' ' + bil[p].f + '×'); });
-    if (fehlt.length) zeile('Fehlt: ' + fehlt.join(', '), 9);
-    var ls = A.list('Leistungen', function (l) { return l.kursId === k.id; })
-      .sort(function (a, b) { return String(a.datum || '').localeCompare(String(b.datum || '')); });
-    ls.forEach(function (l) {
-      var no = A.noteFuer(l, susId, k);
-      if (no === null || no === undefined) return;
-      platz(14);
-      cmd += pdfTextCmd_((l.datum ? A.fmtDateShort(l.datum) : ''), M + 6, y, 9, 'left') +
-        pdfTextCmd_(String(l.titel || l.kategorie || 'Leistung').slice(0, 70), M + 66, y, 9, 'left') +
-        pdfTextCmd_(A.fmtNote(no, 1), W - M - 4, y, 9, 'right');
-      y -= 13.5;
+  /* V126: gleicher Aufbau wie die Mappe – Lage auf einen Blick, dann Leitfaden mit Infos + Notizen je Thema */
+  var D = mappeDaten_(sus), e = (typeof GN_ENTWURF_ !== 'undefined' && GN_ENTWURF_[susId]) || null;
+  function notiz(key, leerH) {
+    var text = e ? String(e[key] || '').trim() : '', zl = text ? umbruch(text, 9.5, maxW - 24) : [];
+    var h = text ? Math.max(34, zl.length * 12.6 + 16) : (leerH || 58);
+    platz(h + 14);
+    cmd += T('Notizen', M + 2, y, 8, C.ink2, true); y -= 6;
+    cmd += rr(M, y - h, maxW, h, 8, '#ffffff', C.line);
+    if (text) { var ty = y - 14; zl.forEach(function (l) { cmd += T(l, M + 12, ty, 9.5, C.ink); ty -= 12.6; }); }
+    else for (var li = 1; li * 18 < h - 4; li++) cmd += linie(M + 12, y - li * 18 - 2, W - M - 12, C.regel, 0.5);
+    y -= h + 22;
+  }
+  function thema(nr, t, bedarf) {
+    platz(bedarf || 150); /* Überschrift nie allein unten auf der Seite – Infos und Notizen bleiben zusammen */
+    cmd += rr(M, y - 4.5, 15, 15, 4, C.soft) + T(String(nr), M + 7.5, y - 0.5, 8.5, C.ink2, true, 'center');
+    cmd += T(t, M + 22, y - 0.5, 11.5, C.ink, true); y -= 18;
+  }
+  /* Auf einen Blick */
+  (function () {
+    var n = D.blick.length, G = 8, KW = (maxW - G * (n - 1)) / n, KH = 46;
+    platz(KH + 10);
+    D.blick.forEach(function (b, i) {
+      var x = M + i * (KW + G), col = b.ton === 'gut' ? C.good : (b.ton === 'schlecht' ? C.bad : C.ink);
+      cmd += rr(x, y - KH, KW, KH, 8, '#ffffff', C.line);
+      cmd += T(b.label, x + 9, y - 12, 7.3, C.ink3, true);
+      cmd += T(b.wert, x + 9, y - 28, 14, col, true);
+      if (b.sub) { var sb = String(b.sub); while (sb.length > 3 && breite(sb, 7.3) > KW - 16) sb = sb.slice(0, -2) + '…'; cmd += T(sb, x + 9, y - 39, 7.3, C.ink2); }
     });
-  });
+    y -= KH + 18;
+  })();
+  /* Gespräch */
+  var meta = e ? [e.datum ? A.fmtDate(e.datum) : '', e.art || '', String(e.anlass || '').trim()].filter(Boolean).join(' · ') : 'Datum: ____________    Art: __________________    Anlass: ______________________________';
+  cmd += T('Gespräch', M + 2, y, 9.5, C.ink2, true); cmd += T(meta, M + 62, y, 9.5, e ? C.ink : C.ink3); y -= 24;
+  /* 1 Stärken */
+  thema(1, 'Stärken'); box(D.staerken, 'Noch nichts Auffälliges erfasst.'); y += 8; notiz('staerken');
+  /* 2 Leistungsstand */
+  thema(2, 'Leistungsstand', 200);
+  if (!D.faecher.length) { box([], 'Für diese Klasse ist noch kein Fach angelegt.'); y += 8; }
+  else {
+    var SP = 3, GAP = 10, KW = (maxW - GAP * (SP - 1)) / SP, P = 11;
+    var karten = D.faecher.map(function (f) {
+      var info = umbruch('Zeugnis-Tendenz ' + (f.zt === null ? '–' : f.zt) + ' · Mitarbeit ' + (f.ma === null ? '–' : A.fmtNote(f.ma, 1)) + (f.trend ? ' · ' + f.trend : ''), 8.3, KW - 2 * P);
+      var reihen = [[]], rb = 0, CW = KW - 2 * P;
+      f.noten.forEach(function (n) {
+        var c = { t: n.t.slice(0, 26), n: n.n }; c.w = Math.min(CW, breite(c.t + ' ', 7.6) + breite(A.fmtNote(c.n, 1), 7.6, true) + 10);
+        if (rb && rb + c.w > CW) { reihen.push([]); rb = 0; }
+        reihen[reihen.length - 1].push(c); rb += c.w + 4;
+      });
+      return { f: f, info: info, reihen: reihen, leer: !f.noten.length, h: P + 15 + 4 + info.length * 10.4 + 4 + (f.noten.length ? reihen.length * 17 : 11) + P - 4 };
+    });
+    for (var r = 0; r < karten.length; r += SP) {
+      var reihe = karten.slice(r, r + SP), RH = Math.max.apply(null, reihe.map(function (x) { return x.h; }));
+      platz(RH + 4);
+      reihe.forEach(function (kk, i) {
+        var x = M + i * (KW + GAP), top = y, nk = noteKlasse(kk.f.note), nf = nk === 'g1' ? C.good : (nk === 'g5' ? C.bad : C.ink);
+        cmd += rr(x, top - RH, KW, RH, 9, '#ffffff', C.line);
+        var gy = top - P - 11.5;
+        cmd += T(String(kk.f.fach).slice(0, 22), x + P, gy, 11, kk.f.farbe, true);
+        cmd += T(A.fmtNote(kk.f.note, 1), x + KW - P, gy - 1, 15, nf, true, 'right');
+        var iy = gy - 17;
+        kk.info.forEach(function (l) { cmd += T(l, x + P, iy, 8.3, C.ink2); iy -= 10.4; });
+        iy -= 3;
+        if (kk.leer) cmd += T('noch keine Noten', x + P, iy - 1, 8.3, C.ink3);
+        else kk.reihen.forEach(function (rw) {
+          var cx = x + P;
+          rw.forEach(function (c) {
+            var ck = noteKlasse(c.n), cf = ck === 'g1' ? C.good : (ck === 'g5' ? C.bad : C.ink);
+            cmd += rr(cx, iy - 5, c.w, 13.5, 4, C.soft) + T(c.t, cx + 5, iy - 0.6, 7.6, cf) + T(A.fmtNote(c.n, 1), cx + c.w - 5, iy - 0.6, 7.6, cf, true, 'right');
+            cx += c.w + 4;
+          });
+          iy -= 17;
+        });
+      });
+      y -= RH + GAP;
+    }
+    y -= 4;
+  }
+  notiz('leistung');
+  /* 3–6 */
+  thema(3, 'Arbeitsverhalten'); box(D.arbeit, 'Keine Auffälligkeiten erfasst.'); y += 8; notiz('arbeit');
+  thema(4, 'Verhalten & Beobachtungen'); box(D.beobachtungen, 'Noch keine Beobachtungen.'); y += 8; notiz('verhalten');
+  thema(5, 'Sicht der Eltern / des Kindes'); notiz('sicht', 76);
+  thema(6, 'Vereinbarungen & Förderziele'); box(D.ziele, 'Keine offenen Förderziele.'); y += 8; notiz('vereinbarung', 76);
+  platz(16); cmd += T('Wiedervorlage: ' + (e && e.wv ? A.fmtDate(e.wv) : '____________'), M + 2, y + 6, 9, C.ink2, true); y -= 22;
+  /* Frühere Gespräche */
+  titel('Bisherige Elternkontakte'); box(D.kontakte, 'Noch keine Kontakte erfasst.');
 
-  var beo = beobachtungenAlle_().filter(function (x) { return x && x.susId === susId; }).sort(function (a, b) { return String(b.zeit || '').localeCompare(String(a.zeit || '')); }).slice(0, 8);
-  if (beo.length) { ueberschrift('Beobachtungen'); beo.forEach(function (x) { zeile('• ' + A.fmtDateShort(String(x.zeit || '').slice(0, 10)) + ' · ' + (x.typ ? x.typ + ': ' : '') + (x.text || ''), 9.5, 4); }); }
-  var ziele = foerderzieleFuer_(susId, false);
-  if (ziele.length) {
-    ueberschrift('Förderziele');
-    ziele.forEach(function (z) { zeile('• ' + (z.bereich ? z.bereich + ': ' : '') + z.text + (z.bis ? ' (bis ' + A.fmtDateShort(z.bis) + ')' : ''), 9.5, 4); });
-  }
-  var kontakte = elternVerlaufFuerSus_(susId).slice(0, 6);
-  if (kontakte.length) {
-    ueberschrift('Letzte Elternkontakte');
-    kontakte.forEach(function (x) { zeile('• ' + A.fmtDateShort(String(x.zeit || '').slice(0, 10)) + ' · ' + (x.anlass || x.punkt || 'Kontakt') + ' · ' + (x.status || ''), 9.5, 4); });
-  }
-  ['Stärken', 'Entwicklungsfelder', 'Sicht der Eltern / des Kindes', 'Vereinbarungen (wer, was, bis wann)'].forEach(function (t) {
-    ueberschrift(t); for (var li = 0; li < 3; li++) { platz(18); y -= 14; cmd += '0.8 G 0.4 w ' + pdfNum_(M) + ' ' + pdfNum_(y) + ' m ' + pdfNum_(W - M) + ' ' + pdfNum_(y) + ' l S\n'; }
-    y -= 6;
-  });
   pages.push(cmd);
-  for (var i = 0; i < pages.length; i++) pages[i] += pdfTextCmd_('Schulapp · Seite ' + (i + 1) + '/' + pages.length, W - M, 20, 6.8, 'right');
+  for (var i = 0; i < pages.length; i++) pages[i] += T('Gesprächsmappe · ' + name + ' · Seite ' + (i + 1) + '/' + pages.length, W - M, 26, 7, C.ink3, false, 'right');
   var bytes = pdfBuildMultiPageFile_(pages.map(pdfWinAnsiBytes_), W, H);
   return new Blob([bytes], { type: 'application/pdf' });
 }
@@ -14697,9 +14955,73 @@ ACT['speicher-info'] = function () {
 };
 
 
+/* =====================================================================
+   V123: Gesprächsnotizen direkt in der Gesprächsmappe – kein neues Fenster.
+   Am breiten Bildschirm rechts daneben, auf Handy/iPad als Leiste unten zum
+   Aufklappen. Der Entwurf bleibt erhalten, bis gespeichert oder verworfen wird.
+   ===================================================================== */
+var GN_ENTWURF_ = {}, GN_OFFEN_ = false;
+var GN_FELDER_ = [['staerken','Stärken','Womit beginnen? Was läuft gut?'],['leistung','Leistungsstand','Was ist uns bei den Leistungen wichtig?'],['arbeit','Arbeitsverhalten','Hausaufgaben, Material, Mitarbeit …'],['verhalten','Verhalten & Beobachtungen','Was ist uns aufgefallen?'],['sicht','Sicht der Eltern / des Kindes','Was berichten Eltern und Kind?'],['vereinbarung','Vereinbarungen','Wer macht was bis wann?']];
+function gnEntwurf_(susId){ if(!GN_ENTWURF_[susId]) GN_ENTWURF_[susId]={datum:A.todayISO(),art:'Elterngespräch',anlass:'',staerken:'',leistung:'',arbeit:'',verhalten:'',sicht:'',vereinbarung:'',wv:''}; return GN_ENTWURF_[susId]; }
+function gnStand_(e){ var n=GN_FELDER_.filter(function(f){return String(e[f[0]]||'').trim();}).length+(String(e.anlass||'').trim()?1:0); return n?(n+(n===1?' Feld':' Felder')+' ausgefüllt · Entwurf'):'noch leer'; }
+function mappeNotizHTML_(s){
+  var e=gnEntwurf_(s.id);
+  var arten=['Elterngespräch','Telefonat','E-Mail / Brief','Tür-und-Angel-Gespräch','Elternabend'];
+  return '<aside class="mappe-notiz'+(GN_OFFEN_?' offen':'')+'" data-sus="'+s.id+'">'+
+    '<button type="button" class="mn-kopf" data-act="mappe-notiz-toggle"><span class="mn-titel">Gesprächsnotizen</span><span class="mn-stand">'+A.esc(gnStand_(e))+'</span><span class="mn-pfeil" aria-hidden="true"></span></button>'+
+    '<div class="mn-body">'+
+      '<div class="mn-reihe"><label class="mn-feld"><span>Datum</span><input type="date" data-gn="datum" value="'+A.esc(e.datum)+'"></label>'+
+      '<label class="mn-feld"><span>Art</span><select data-gn="art">'+arten.map(function(a){return '<option'+(a===e.art?' selected':'')+'>'+A.esc(a)+'</option>';}).join('')+'</select></label></div>'+
+      '<label class="mn-feld"><span>Anlass</span><input type="text" data-gn="anlass" value="'+A.esc(e.anlass)+'" placeholder="z. B. Leistungsstand, Hausaufgaben"></label>'+
+      GN_FELDER_.map(function(f){return '<label class="mn-feld"><span>'+A.esc(f[1])+'</span><textarea data-gn="'+f[0]+'" rows="3" placeholder="'+A.esc(f[2])+'">'+A.esc(e[f[0]]||'')+'</textarea></label>';}).join('')+
+      '<label class="mn-feld"><span>Wiedervorlage (optional)</span><input type="date" data-gn="wv" value="'+A.esc(e.wv)+'"></label>'+
+      '<div class="mn-aktionen"><button type="button" class="btn primary" data-act="mappe-notiz-speichern" data-sus="'+s.id+'">Gespräch speichern</button><button type="button" class="btn" data-act="mappe-notiz-verwerfen" data-sus="'+s.id+'">Verwerfen</button></div>'+
+      '<div class="mn-hinweis">Du kannst die Mappe weiter durchscrollen, die Notizen bleiben stehen. Nach dem Speichern erscheint das Gespräch unter „Bisherige Elternkontakte“.</div>'+
+    '</div></aside>';
+}
+main.addEventListener('input', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-gn]') : null; if (!t) return;
+  var box = t.closest('[data-gn-sus]'); if (!box) return;
+  var ent = gnEntwurf_(box.getAttribute('data-gn-sus')); ent[t.getAttribute('data-gn')] = t.value;
+  var st = box.querySelector('.mn-stand'); if (st) st.textContent = gnStand_(ent);
+});
+main.addEventListener('change', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-gn]') : null; if (!t) return;
+  var box = t.closest('[data-gn-sus]'); if (!box) return; gnEntwurf_(box.getAttribute('data-gn-sus'))[t.getAttribute('data-gn')] = t.value;
+});
+ACT['mappe-notiz-toggle'] = function (el) { GN_OFFEN_ = !GN_OFFEN_; var b = el.closest('.mappe-notiz'); if (b) b.classList.toggle('offen', GN_OFFEN_); };
+ACT['mappe-notiz-oeffnen'] = function () {
+  var b = document.querySelector('[data-gn-sus]'); if (!b) return;
+  var f = b.querySelector('[data-gn="anlass"]'); if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }, 60);
+};
+ACT['mappe-notiz-speichern'] = function (el) {
+  var susId = el.getAttribute('data-sus'), e = gnEntwurf_(susId);
+  var teile = GN_FELDER_.map(function (f) { var v = String(e[f[0]] || '').trim(); return v ? f[1] + ': ' + v : ''; }).filter(Boolean);
+  if (!teile.length && !String(e.anlass || '').trim()) { window.toast('Noch nichts notiert.', true); return; }
+  var hist = A.cfg('elternVerlauf'); hist = Array.isArray(hist) ? A.clone(hist) : [];
+  hist.push({ id: A.uid('kom'), susId: susId, kursId: '', zeit: new Date((e.datum || A.todayISO()) + 'T12:00:00').toISOString(), status: 'besprochen',
+    anlass: (e.art || 'Elterngespräch') + (String(e.anlass || '').trim() ? ': ' + String(e.anlass).trim() : ''), typ: 'gespraech', signal: '', punkt: '', anzahl: 0,
+    notiz: teile.join('\n'), wiedervorlage: e.wv || '', wvErledigt: '' });
+  A.setCfg('elternVerlauf', hist.slice(-500));
+  delete GN_ENTWURF_[susId]; GN_OFFEN_ = false;
+  window.toast('Gespräch gespeichert'); render();
+};
+ACT['mappe-notiz-verwerfen'] = function (el) {
+  var susId = el.getAttribute('data-sus');
+  if (el.getAttribute('data-sicher') !== '1') { el.setAttribute('data-sicher', '1'); el.textContent = 'Wirklich verwerfen?'; setTimeout(function () { if (el.isConnected) { el.removeAttribute('data-sicher'); el.textContent = 'Verwerfen'; } }, 3000); return; }
+  delete GN_ENTWURF_[susId]; render(); window.toast('Entwurf verworfen');
+};
+
 /* V51: Elterngespräch protokollieren (mit Vereinbarung und Wiedervorlage) */
 ACT['gespraech-neu'] = function (el) {
-  var susId = el.getAttribute('data-sus') || ((currentView().p || {}).id) || '';
+  /* V126: Kein eigenes Fenster mehr – die Gesprächsmappe öffnet sich, Notizen direkt darunter/daneben. */
+  var gid = el.getAttribute('data-sus') || ((currentView().p || {}).id) || '';
+  if (gid && A.byId('SuS', gid) && !el.hasAttribute('data-modal')) {
+    push('mappe', { id: gid });
+    setTimeout(function () { ACT['mappe-notiz-oeffnen'](); }, 150);
+    return;
+  }
+  var susId = gid;
   var sus = A.byId('SuS', susId);
   if (!sus) { window.toast('Schüler:in nicht gefunden.', true); return; }
   Modal.form({
@@ -14797,6 +15119,8 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V126', ['Sync: Statt der Hinweis-Karte unter „Heute“ färbt sich der Pfeil oben – orange, wenn Änderungen warten, rot bei Verbindungsstörung. Ein Speicherproblem erscheint nur noch als kleiner Kasten.', 'Anmeldung: Unter Mehr → Anmeldung einstellbar, wie lange du auf diesem Gerät angemeldet bleibst – bis Mitternacht, 7 oder 30 Tage.', 'Abgleich schneller: Neue Daten von anderen Geräten kommen bei offener App nach wenigen Sekunden an.', 'Gesprächsmappe und Protokoll sind jetzt eins („Elterngespräch“ im Profil): oben die Lage auf einen Blick, darunter der Leitfaden mit sechs Themen – zu jedem die passenden Infos und direkt daneben bzw. darunter ein Notizfeld. Unten „Gespräch speichern“. Das PDF hat denselben Aufbau.']],
+  ['V125', ['Noteneingabe: Kaffeetasse entfernt – stattdessen Zahl, Prozent und eine grüne Linie. Mit „Fortschritt“ lässt sie sich ausschalten.']],
   ['V115', ['Craft: Die App liest jetzt auch Tagesnotizen mit den Spalten „HA“ und „Mitbringen / Hinweis“ (alte Tabellen mit „Sonstiges“ funktionieren weiter). „HA kontrollieren“ erscheint damit auch bei der neuen Tabelle.']],
   ['V114', ['Neu: „Stunde abschließen“ unten in jeder Stunde. Antippen, was vom Geplanten nicht geschafft wurde, plus Hausaufgabe – beides erscheint in der nächsten Stunde des Kurses („Aus der letzten Stunde“, Kachel-Hinweis „Rest“ und „HA kontrollieren“) und als lila Aufgabe in der Craft-Tagesnotiz dieses Tages.']],
   ['V113', ['Abgleich: Ist der Server nicht erreichbar (z. B. weil das Schul-WLAN Tailscale sperrt), meldet die App das jetzt nach wenigen Sekunden statt nach bis zu zwei Minuten – mit dem Hinweis, mobile Daten zu nutzen. Die Änderungen bleiben gespeichert und werden automatisch nachgesendet.']],
@@ -15186,7 +15510,15 @@ document.addEventListener('keydown', function (e) {
 ACT['klassenleitung'] = function(){var ks=A.klassen(true);if(!ks.length){window.toast('Noch keine Klasse angelegt.',true);return;}var def=A.standardKlasseId();Modal.form({title:'Meine Klasse / Klassenleitung',hinweis:'Diese Klasse wird bei Beobachtungen und anderen Schüler:innen-Auswahlen automatisch vorausgewählt. Du kannst den Filter dort jederzeit ändern.',fields:[{key:'klasseId',label:'Standardklasse',type:'select',value:def,options:ks.map(function(k){return{value:k.id,label:k.name};})}],onSave:function(v){A.setCfg('klassenleitungId',v.klasseId||'');render();window.toast('Standardklasse gespeichert');},focus:false});};
 ACT['startseite'] = function(){Modal.form({title:'Startseite',fields:[{key:'s',label:'Beim Öffnen anzeigen',type:'select',value:A.cfg('startseite')||'heute',options:[{value:'heute',label:'Heute'},{value:'plan',label:'Stundenplan'},{value:'klassen',label:'Klassen'},{value:'noten',label:'Noten'}]}],onSave:function(v){A.setCfg('startseite',v.s);},focus:false});};
 ACT['auto-lock'] = function(){Modal.form({title:'Automatisch sperren',hinweis:'Funktioniert zusammen mit der vierstelligen PIN. Wenn die App länger im Hintergrund war, wird beim Zurückkehren erneut gesperrt.',fields:[{key:'m',label:'Nach',type:'select',value:String(A.cfg('autoLockMin')||0),options:[{value:'0',label:'aus'},{value:'1',label:'1 Minute'},{value:'2',label:'2 Minuten'},{value:'5',label:'5 Minuten'},{value:'10',label:'10 Minuten'}]}],onSave:function(v){A.setCfg('autoLockMin',Number(v.m)||0);},focus:false});};
-ACT['daily-login'] = function(){Modal.form({title:'Anmeldung',hinweis:'Die Server-Sitzung bleibt gespeichert. Bei „einmal pro Tag“ bestätigst du deine Anmeldung nur beim ersten Öffnen eines neuen Kalendertags. Manuelles Abmelden wirkt immer sofort; eine PIN-Sperre bleibt davon unabhängig. Die Daten auf dem Gerät sind verschlüsselt: Der Schlüssel gilt bis Mitternacht, danach ist in jedem Fall einmal das Passwort nötig.',fields:[{key:'modus',label:'Auf diesem Gerät',type:'select',value:taeglicheAnmeldungAktiv_()?'daily':'session',options:[{value:'daily',label:'einmal pro Tag bestätigen'},{value:'session',label:'gespeicherte Sitzung direkt öffnen'}]}],onSave:function(v){A.setCfg('dailyLogin',v.modus==='daily');if(v.modus==='daily'&&A.Auth.isLoggedIn())anmeldungHeuteMerken_();},focus:false});};
+ACT['daily-login'] = function(){
+  /* V126: wie bei Lehrermeister einstellbar, wie lange die Anmeldung auf diesem Gerät gilt */
+  var t=A.Krypto.tage();
+  Modal.form({title:'Anmeldung auf diesem Gerät',hinweis:'Solange die Anmeldung gilt, öffnet sich die App ohne Passwort. Die Daten auf dem Gerät bleiben verschlüsselt; der Schlüssel liegt nicht auslesbar im Browser dieses Geräts. Wähle 7 oder 30 Tage nur auf Geräten mit eigener Sperre (Mac-Passwort/FileVault, Code am iPad). „Abmelden“ beendet die Anmeldung sofort.',
+    fields:[{key:'tage',label:'Angemeldet bleiben',type:'select',value:String(t),options:[{value:'1',label:'bis Mitternacht (jeden Tag neu)'},{value:'7',label:'7 Tage'},{value:'30',label:'30 Tage'}]}],
+    onSave:function(v){var n=Number(v.tage)||1;A.LS.set('anmeldeTage',n);A.setCfg('dailyLogin',true);
+      var uid=authDailyUserId_();if(uid&&A.Auth.isLoggedIn()){anmeldungHeuteMerken_();try{A.Krypto.dauerUebernehmen(uid,A.Store._db);}catch(e){}}
+      window.toast(n===1?'Anmeldung gilt bis Mitternacht':'Angemeldet für '+n+' Tage');render();},focus:false});
+};
 
 
 /* ---------------------------------------------------------- V40 Kommunikation & Craft */
@@ -15764,23 +16096,13 @@ function notenFortschritt_() {
   var alle = main.querySelectorAll('[data-note-input]'), n = 0;
   Array.prototype.forEach.call(alle, function (x) { if (String(x.value).trim()) n++; });
   var el = document.getElementById('nsFortschritt'); if (!el) return;
-  /* V109: Kaffeetasse, die sich füllt – der Füllstand wird nur verschoben, damit er weich steigt. */
-  var ges = alle.length, ant = ges ? n / ges : 0, rest = ges - n, fertig = ges > 0 && n === ges;
-  var text = !ges ? '' : fertig ? 'Geschafft – Kaffee verdient!' : n === 0 ? 'Los geht’s!' : rest === 1 ? 'Nur noch eine!' : rest <= 3 ? 'Endspurt – nur noch ' + rest + '.' : ant >= 0.75 ? 'Drei Viertel sind drin.' : ant >= 0.5 ? 'Über die Hälfte geschafft.' : ant >= 0.25 ? 'Ein Viertel ist drin.' : 'Guter Anfang.';
-  if (!el.querySelector('.ns-tasse')) el.innerHTML =
-    '<svg class="ns-tasse" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="nsTasseClip"><path d="M9 17h24v15a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z"/></clipPath></defs>' +
-    '<g clip-path="url(#nsTasseClip)"><rect class="ns-kaffee" x="9" y="17" width="24" height="23"/></g>' +
-    '<path class="ns-rand" d="M9 17h24v15a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z"/><path class="ns-rand" d="M33 21h3a5 5 0 0 1 0 10h-3"/>' +
-    '<g class="ns-dampf"><path d="M15 12c-2-2 2-4 0-6"/><path d="M21 12c-2-2 2-4 0-6"/><path d="M27 12c-2-2 2-4 0-6"/></g></svg>' +
-    '<div class="ns-ftext"><div class="ns-zahl"></div><div class="ns-spruch"></div></div><i class="ns-balken"></i>';
-  var war = el.classList.contains('fertig');
+  /* V125: schlicht – Zahl, Prozent und eine grüne Linie (abschaltbar) */
+  if (el.classList.contains('aus')) { el.innerHTML = ''; return; }
+  var ges = alle.length, ant = ges ? n / ges : 0, fertig = ges > 0 && n === ges;
+  if (!el.querySelector('.ns-balken')) el.innerHTML = '<div class="ns-zahl"></div><i class="ns-balken"></i>';
   el.classList.toggle('fertig', fertig);
-  el.querySelector('.ns-kaffee').style.transform = 'translateY(' + ((1 - ant) * 23).toFixed(1) + 'px)';
-  el.querySelector('.ns-zahl').innerHTML = '<b>' + n + '</b> von ' + ges + ' · ' + Math.round(ant * 100) + ' %';
-  el.querySelector('.ns-spruch').textContent = text;
+  el.querySelector('.ns-zahl').innerHTML = '<b>' + n + '</b> von ' + ges + ' · ' + Math.round(ant * 100) + ' %' + (fertig ? ' · alle eingetragen' : '');
   el.querySelector('.ns-balken').style.width = Math.round(ant * 100) + '%';
-  if (fertig && !war && el.dataset.bereit === '1') { el.classList.remove('feier'); void el.offsetWidth; el.classList.add('feier'); }
-  el.dataset.bereit = '1';
 }
 function notenNaechstes_(ni, richtung) {
   var alle = Array.prototype.slice.call(main.querySelectorAll('[data-note-input]')), i = alle.indexOf(ni) + (richtung || 1);
@@ -15805,6 +16127,10 @@ main.addEventListener('input', function (e) {
 });
 main.addEventListener('change', function (e) {
   if (e.target.matches && e.target.matches('[data-noten-schnell]')) A.LS.set('notenSchnell', !!e.target.checked);
+  if (e.target.matches && e.target.matches('[data-noten-fortschritt]')) {
+    A.LS.set('notenFortschritt', !!e.target.checked);
+    var nf = document.getElementById('nsFortschritt'); if (nf) { nf.classList.toggle('aus', !e.target.checked); nf.innerHTML = ''; notenFortschritt_(); }
+  }
 });
 
 main.addEventListener('change', function (e) {
@@ -16025,7 +16351,8 @@ window.addEventListener('online', function () { if (A.Sync.configured()) A.Sync.
     laeuft = true; laeuftSeit = Date.now();
     var p = A.Sync.pendingCount() ? A.Sync.flush(true) : Promise.resolve(true);
     p.then(function () {
-      if (!sofort && Date.now() - letzterPull < 20000) return null;
+      /* V126: sichtbar alle ~8 s neue Daten holen, im Hintergrund alle 30 s */
+      if (!sofort && Date.now() - letzterPull < (document.hidden ? 30000 : 8000)) return null;
       letzterPull = Date.now();
       A.Sync._fremd = false;
       return A.Sync.pull().then(function () {
@@ -16035,7 +16362,7 @@ window.addEventListener('online', function () { if (A.Sync.configured()) A.Sync.
     }).catch(function () {}).then(function () { laeuft = false; });
   }
   /* V97: alle 15 s prüfen; gesendet wird nur, wenn etwas wartet, neue Daten werden höchstens jede Minute geholt. */
-  setInterval(function () { tick(false); }, 10000);
+  setInterval(function () { tick(false); }, 4000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { A.Sync.netzVergessen(); setTimeout(function () { tick(true); }, 500); } });
   window.addEventListener('focus', function () { setTimeout(function () { tick(true); }, 300); });
   window.addEventListener('online', function () { A.Sync.netzVergessen(); setTimeout(function () { tick(true); }, 800); });
