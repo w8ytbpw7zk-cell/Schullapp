@@ -3848,6 +3848,100 @@ body .main .plan-fuss{margin-top:12px}
  body .main .straf-offen-sub{font-size:13.5px}
  body .main .cp-pr{font-size:14.5px}
 }
+
+/* =====================================================================
+   V129: Einzelne Stunde wie „Heute“ – Kopf, Werkzeugleiste, Abschnitte
+   als schlichte Überschriften, Listen mit feinen Linien.
+   ===================================================================== */
+body .main .st-kopf{margin:6px 2px 14px}
+body .main .st-kopf h1{display:flex;align-items:center;gap:10px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:4px 0 0;color:var(--ink)}
+body .main .st-punkt{width:12px;height:12px;border-radius:4px;background:var(--kc,var(--accent));flex:none}
+body .main .st-status{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:4px;font-size:12.5px;font-weight:600;background:var(--tg-gray-bg,#f1f1ef);color:var(--ink-2)}
+body .main .st-status.bad{background:var(--tg-red-bg);color:var(--tg-red)}
+body .main .prop-list.st-props{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 14px!important}
+body .main .prop-list.st-props:empty{display:none}
+body .main .st-props .prop-row{padding:5px 2px!important;border:0!important;min-height:0!important}
+body .main .st-props .prop-k{color:var(--ink-3)!important;font-size:13.5px}
+body .main .st-props .prop-v{font-size:14.5px}
+body .main .st-leiste{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0 0 14px;border-bottom:1px solid var(--nl)}
+body .main .st-leiste .btn{display:inline-flex;align-items:center;gap:6px;min-height:32px!important;height:32px;padding:0 11px!important;border-radius:8px!important;font-size:13.5px!important;font-weight:500!important;background:transparent!important;box-shadow:inset 0 0 0 1px rgba(55,53,47,.14)!important;color:var(--ink)!important;width:auto!important;flex:none}
+body .main .st-leiste .btn svg{width:15px;height:15px;color:var(--ink-2)}
+@media(hover:hover){body .main .st-leiste .btn:hover{background:var(--nhover)!important}}
+@media(prefers-color-scheme:dark){body .main .st-leiste .btn{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}}
+/* Abschnitte: Karte weg, Überschrift wie unter „Heute“ */
+body .main .card.straf-offen,body .main .card.aufgaben-card,body .main .card:has(>.craftplan),body .main .card:has(>.kachel-grid.mit-grid),body .main .card:has(>.kachel-grid[class*="chk-p"]){background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;margin:22px 0 0!important}
+body .main .card.straf-offen>.card-head,body .main .card.aufgaben-card>.card-head,body .main .card:has(>.craftplan)>.card-head,body .main .card:has(>.kachel-grid.mit-grid)>.card-head,body .main .card:has(>.kachel-grid[class*="chk-p"])>.card-head{font-size:15px!important;font-weight:650!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important;padding:0 2px 8px!important;margin:0!important;border-bottom:1px solid var(--nl)}
+body .main .card:has(>.kachel-grid)>.card-head{border-bottom:0;padding-bottom:10px!important}
+/* Unterrichtsreihe ohne Kasten */
+body .main .craftplan{background:transparent!important;box-shadow:none!important;border:0!important;padding:8px 2px 0!important}
+body .main .craftplan-zeile{border-radius:6px}
+/* Offene Listen als Zeilen */
+body .main .card.aufgaben-card .aufgabe-row{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--nl)!important;border-radius:0!important;padding:10px 6px!important;margin:0!important}
+@media(hover:hover){body .main .card.aufgaben-card .aufgabe-row:hover{background:var(--nhover)!important}}
+/* HA-Kontrolle und Übertrag als Callout */
+body .main .ha-kontrolle,body .main .uebertrag-box{background:var(--nb-soft)!important;box-shadow:none!important;border:0!important;border-radius:8px!important;margin:20px 0 0!important}
+/* „+ Neu“ wie in Notion */
+body .main .st-neu{display:flex;align-items:center;width:100%;min-height:38px;padding:0 6px;margin:0;border:0;border-bottom:1px solid var(--nl);background:transparent;color:var(--ink-3);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+@media(hover:hover){body .main .st-neu:hover{background:var(--nhover);color:var(--ink-2)}}
+/* Abhaken/Mitarbeit-Karten: Galerie-Look */
+body .main .chk-kachel,body .main .mit-kachel{background:var(--surface)!important;box-shadow:none!important;border:1px solid var(--nl)!important;border-radius:10px!important}
+body .main .chk-fuss{background:transparent!important;box-shadow:none!important;border:0!important;padding:8px 2px 0!important;color:var(--ink-3)!important;font-size:13px}
+body .main .btn-row.st-unter,body .main .mitarbeit-actions{margin-top:8px!important;display:flex;gap:6px;flex-wrap:wrap}
+body .main .btn-row.st-unter .btn,body .main .mitarbeit-actions .btn{flex:none!important;width:auto!important;min-height:32px!important;padding:0 12px!important;font-size:13.5px!important;background:transparent!important;box-shadow:inset 0 0 0 1px rgba(55,53,47,.14)!important}
+/* Abschluss unten als ruhige Aktionszeile */
+body .main .stunde-abschluss span{flex:1;text-align:left}
+body .main .btn.block.stunde-abschluss{width:100%!important;background:var(--nb-soft)!important;box-shadow:none!important}
+body .main .stunde-abschluss{margin-top:26px!important;justify-content:flex-start!important;gap:10px;min-height:46px!important;padding:0 14px!important;border-radius:10px!important;background:var(--nb-soft)!important;box-shadow:none!important;border:0!important;font-size:14.5px!important;font-weight:600!important;color:var(--ink)!important}
+@media(max-width:599px){
+ body .main .st-kopf h1{font-size:26px}
+ body .main .st-leiste{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+ body .main .st-leiste::-webkit-scrollbar{display:none}
+ body .main .st-leiste .btn{height:36px;min-height:36px!important;font-size:14px!important}
+ body .main .straf-offen-row .btn.primary{white-space:nowrap}
+}
+
+/* =====================================================================
+   V130: Stunde – Klassenliste (Abhaken + Mitarbeit in einer Zeile pro Kind),
+   am Laptop zweispaltig: links Klasse, rechts Plan und Offenes.
+   ===================================================================== */
+body .main .st-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"oben" "klasse" "unten"}
+body .main .st-oben{grid-area:oben;min-width:0}
+body .main .st-klasse{grid-area:klasse;min-width:0}
+body .main .st-unten{grid-area:unten;min-width:0}
+body .main .st-oben>:first-child{margin-top:4px!important}
+body .main .st-abschnitt{margin-top:22px}
+body .main .st-titel{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:var(--ink);padding:0 2px 8px}
+body .main .st-anz{font-size:12px;font-weight:600;color:var(--ink-3);background:var(--nb-soft);border-radius:4px;padding:1px 6px}
+@media(min-width:1180px){
+ body .main .st-layout{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"klasse oben" "klasse unten";grid-template-rows:auto 1fr;column-gap:36px;align-items:start}
+ body .main .st-klasse>.st-abschnitt:first-child{margin-top:4px}
+ body .main .st-oben>.card:first-child,body .main .st-oben>:first-child{margin-top:4px!important}
+ body .main .st-unten>.card:first-child{margin-top:22px!important}
+}
+body .main .sk-tabelle{border-top:1px solid var(--nl)}
+body .main .sk-kopf{display:grid;grid-template-columns:var(--skc);gap:16px;padding:7px 8px;border-bottom:1px solid var(--nl);font-size:12px;font-weight:600;color:var(--ink-3)}
+body .main .sk-zeile{display:grid!important;grid-template-columns:var(--skc);align-items:center!important;gap:6px 16px!important;padding:6px 8px!important;min-height:52px;border:0!important;border-bottom:1px solid var(--nl)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
+:root:not([data-zz]) body .main .sk-tabelle .kachel.mit-kachel.sk-zeile{box-shadow:none!important;border-left:0!important;border-right:0!important;border-top:0!important;background:transparent!important}
+@media(hover:hover){html:root body .main .sk-tabelle .kachel.mit-kachel.sk-zeile:hover{background:var(--nhover)!important}}
+body .main .sk-name{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;padding:0!important;margin:0!important}
+body .main .sk-name .nn{font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body .main .sk-name .verg{flex:none}
+body .main .sk-name .avg{margin-left:auto;flex:none;font-size:12.5px;color:var(--ink-3)}
+body .main .sk-checks{display:flex;gap:6px}
+body .main .sk-checks .chk{width:46px!important;min-width:46px;height:40px!important;min-height:40px!important;margin:0!important;border-radius:8px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0!important}
+body .main .sk-checks .chk-k{font-size:9.5px;font-weight:700;letter-spacing:.03em;line-height:1}
+body .main .sk-zeile .smileys{display:flex!important;gap:2px!important;margin:0!important;padding:0!important;justify-content:flex-start}
+body .main .sk-zeile .smileys .sm{width:38px!important;height:38px!important;min-width:38px;flex:none!important;margin:0!important}
+@media(max-width:699px){
+ body .main .sk-kopf{display:none}
+ body .main .sk-zeile{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"name name" "checks mit";padding:8px 4px!important;row-gap:6px!important;column-gap:10px!important}
+ body .main .sk-tabelle:not(:has(.sk-checks)) .sk-zeile{grid-template-areas:"name name" "mit mit"}
+ body .main .sk-name{grid-area:name}
+ body .main .sk-checks{grid-area:checks}
+ body .main .sk-zeile .smileys{grid-area:mit;justify-content:flex-end!important}
+ body .main .sk-name .nn{font-size:15.5px}
+ body .main .sk-zeile .smileys .sm{width:40px!important;height:40px!important}
+}
 </style>
 </head>
 <body>
@@ -3990,7 +4084,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V128';
+var APP_VERSION = 'V130';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -10382,10 +10476,15 @@ VIEWS.stunde = {
     var spanne = (p.bis && p.bis !== p.stunde) ? p.stunde + '.–' + p.bis + '. Stunde' : p.stunde + '. Stunde';
 
     var kN = kurs ? A.kursLabel(kurs) : '';
-    var h = '<div class="prop-list">' +
-      '<div class="prop-row"><span class="prop-k">Datum</span><span class="prop-v">' + A.tagName(A.tagVon(p.datum), true) + ', ' + A.fmtDate(p.datum) + '</span></div>' +
-      '<div class="prop-row"><span class="prop-k">Stunde</span><span class="prop-v">' + spanne + (st.entfaellt === '1' ? ' · <b>entfällt</b>' : (st.entfaellt === '2' ? ' · <b>wird vertreten</b>' : '')) + '</span></div>' +
-      (kN ? '<div class="prop-row"><span class="prop-k">Kurs</span><span class="prop-v">' + A.esc(kN) + '</span></div>' : '') +
+    /* V129: Kopf wie bei „Heute“ – Datum/Stunde/Zeit klein oben, Kurs groß, darunter die Eigenschaften ohne Kasten */
+    var zeitVon = '', zeitBis = '';
+    (A.cfg('stunden') || []).forEach(function (z) { if (A.num(z.nr, 0) === A.num(p.stunde, 0)) zeitVon = z.von || ''; if (A.num(z.nr, 0) === A.num(p.bis || p.stunde, 0)) zeitBis = z.bis || ''; });
+    var pz = A.planZelle(A.tagVon(p.datum), A.num(p.stunde, 0));
+    var h = '<div class="st-kopf"' + (kurs ? ' style="--kc:' + A.kursFarbe(kurs) + '"' : '') + '><div class="tag-eyebrow">' + A.tagName(A.tagVon(p.datum), true) + ', ' + A.fmtDate(p.datum) + ' · ' + spanne + (zeitVon ? ' · ' + zeitVon + (zeitBis ? '–' + zeitBis : '') : '') + '</div>' +
+      '<h1><span class="st-punkt"></span>' + A.esc(kN || 'Stunde') + '</h1>' +
+      (st.entfaellt === '1' ? '<span class="st-status bad">entfällt</span>' : (st.entfaellt === '2' ? '<span class="st-status">wird vertreten</span>' : '')) + '</div>';
+    h += '<div class="prop-list st-props">' +
+      (pz && pz.raum ? '<div class="prop-row"><span class="prop-k">Raum</span><span class="prop-v">' + A.esc(pz.raum) + '</span></div>' : '') +
       (st.notiz ? '<div class="prop-row"><span class="prop-k">Notiz</span><span class="prop-v">' + A.esc(st.notiz) + '</span></div>' : '') +
       (kurs && craftTagLinks_(p.datum, kurs, p.stunde, p.bis).length ? '<div class="prop-row"><span class="prop-k">Inhalt</span><span class="prop-v craft-links">' + craftTagLinks_(p.datum, kurs, p.stunde, p.bis).map(function (x) { return x.block ? '<button class="craft-link-btn" data-act="craft-stunde-oeffnen" data-block="' + A.esc(x.block) + '">' + A.esc(x.text) + ' <span>↗</span></button>' : '<span>' + A.esc(x.text) + '</span>'; }).join('') + '</span></div>' : '') +
       (kurs && craftTagSonstiges_(p.datum, kurs).length ? '<div class="prop-row"><span class="prop-k">Sonstiges</span><span class="prop-v">' + A.esc(craftTagSonstiges_(p.datum, kurs).join(' · ')) + '</span></div>' : '') +
@@ -10398,15 +10497,31 @@ VIEWS.stunde = {
         '<button class="btn primary block" data-act="open-klasse" data-klasse="' + kurs.klasseId + '">Klasse öffnen</button>');
     }
 
-    if (kursMitNoten_(kurs)) h += '<div class="btn-row stunde-schnell"><button class="btn" data-act="kurs-bereich" data-kurs="' + kurs.id + '" data-b="noten">Noten eintragen</button>' +
-      '<button class="btn" data-act="open-kurs" data-kurs="' + kurs.id + '">Kurs öffnen</button></div>';
     var ansicht = stundeAnsicht_(kurs.id);
+    /* V129: alle Werkzeuge oben in einer schlichten Leiste */
+    h += '<div class="st-leiste">' +
+      (kursMitNoten_(kurs) ? '<button class="btn" data-act="kurs-bereich" data-kurs="' + kurs.id + '" data-b="noten">' + ICON_('noten') + '<span>Noten</span></button>' : '') +
+      (ansicht.werkzeuge ? '<button class="btn" data-act="zufall-sus">' + ICON_('wuerfel') + '<span>Zufall</span></button>' +
+        '<button class="btn" data-act="gruppen">' + ICON_('users') + '<span>Gruppen</span></button>' +
+        '<button class="btn" data-act="gruppenpuzzle">' + ICON_('puzzle') + '<span>Puzzle</span></button>' +
+        '<button class="btn" data-act="aufgabe-neu" data-kurs="' + kurs.id + '">' + ICON_('liste') + '<span>Liste</span></button>' : '') +
+      '<button class="btn" data-act="open-kurs" data-kurs="' + kurs.id + '">' + ICON_('buch') + '<span>Kurs</span></button>' +
+      '<button class="btn" data-act="stunde-ansicht" data-kurs="' + kurs.id + '">' + ICON_('regler') + '<span>Anpassen</span></button>' +
+      '</div>';
     setTimeout(function () { craftPlanAuffrischen_(p.datum, false, [vorigeStundeDatum_(kurs, p.datum)]); }, 0);
-    if (ansicht.reihe) h += card('Unterrichtsreihe', unterrichtsreiheHTML_(kurs.id,true,p.datum));
-
+    var oben = '', unten = '', klasse = '';
+    if (ansicht.reihe) oben += card('Unterrichtsreihe', unterrichtsreiheHTML_(kurs.id,true,p.datum));
+    var ueb = uebertragFuer_(kurs, p.datum);
+    if (ueb && ((ueb.rest || []).length || ueb.ha)) {
+      oben += '<div class="uebertrag-box"><div class="ub-kopf">' + ICON_('pfeil') + '<b>Aus der letzten Stunde</b><span>' + A.tagName(A.tagVon(ueb.von)).slice(0, 2) + ' ' + A.fmtDateShort(ueb.von) + '</span></div>' +
+        ((ueb.rest || []).length ? '<div class="ub-zeile"><span class="ub-k">Noch offen</span><span class="ub-v">' + ueb.rest.map(A.esc).join('<br>') + '</span></div>' : '') +
+        (ueb.ha ? '<div class="ub-zeile"><span class="ub-k">HA kontrollieren</span><span class="ub-v">' + A.esc(ueb.ha) + '</span></div>' : '') + '</div>';
+    }
+    var haK = craftHaKontrolle_(kurs, p.datum);
+    if (haK) oben += '<div class="ha-kontrolle"><span class="ha-ico">' + ICON_('haken') + '</span><div><b>Hausaufgabe kontrollieren</b><span>' + A.esc(haK.text) + ' · aufgegeben ' + A.tagName(A.tagVon(haK.datum)).slice(0, 2) + ' ' + A.fmtDateShort(haK.datum) + '</span></div></div>';
     var offeneStrafen = ansicht.strafen ? A.offeneStrafarbeiten(kurs.id).filter(function (x) { var ns = x.aufgabe.nachsitzen; return !ns || ns.datum <= p.datum; }) : [];
     if (offeneStrafen.length) {
-      h += card('Offene Strafarbeiten', offeneStrafen.map(function (x) {
+      unten += card('Offene Strafarbeiten', offeneStrafen.map(function (x) {
         var grund = x.stand.teile.map(function (p) { return p.anzahl + '× ' + A.esc(p.name); }).join(' · ');
         return '<div class="straf-offen-row">' +
           '<div class="straf-offen-main"><div class="straf-offen-name">' + A.esc(A.susName(x.sus)) + '</div>' +
@@ -10420,7 +10535,7 @@ VIEWS.stunde = {
           '</div>';
       }).join(''), 'straf-offen');
     }
-    if (ansicht.strafen) h += '<button class="btn block straf-neu-btn" data-act="straf-neu" data-kurs="' + kurs.id + '">＋ Strafarbeit eintragen</button>';
+    if (ansicht.strafen) unten += '<button class="st-neu" data-act="straf-neu" data-kurs="' + kurs.id + '">＋ Strafarbeit eintragen</button>';
 
     var offeneAufgaben = ansicht.listen ? aufgabenOffen(kurs.id) : [];
     if (offeneAufgaben.length) {
@@ -10428,23 +10543,16 @@ VIEWS.stunde = {
       var aufgabenCardKlasse = aufgabenLageStunde.ueberfaellig
         ? ' ueberfaellig'
         : ((aufgabenLageStunde.heute || aufgabenLageStunde.bald) ? ' bald-faellig' : '');
-      h += card('Offene Listen', aufgabenRows(kurs, false, p.datum),
+      unten += card('Offene Listen', aufgabenRows(kurs, false, p.datum),
         'aufgaben-card' + aufgabenCardKlasse);
     }
 
-    var ueb = uebertragFuer_(kurs, p.datum);
-    if (ueb && ((ueb.rest || []).length || ueb.ha)) {
-      h += '<div class="uebertrag-box"><div class="ub-kopf">' + ICON_('pfeil') + '<b>Aus der letzten Stunde</b><span>' + A.tagName(A.tagVon(ueb.von)).slice(0, 2) + ' ' + A.fmtDateShort(ueb.von) + '</span></div>' +
-        ((ueb.rest || []).length ? '<div class="ub-zeile"><span class="ub-k">Noch offen</span><span class="ub-v">' + ueb.rest.map(A.esc).join('<br>') + '</span></div>' : '') +
-        (ueb.ha ? '<div class="ub-zeile"><span class="ub-k">HA kontrollieren</span><span class="ub-v">' + A.esc(ueb.ha) + '</span></div>' : '') + '</div>';
-    }
-    var haK = craftHaKontrolle_(kurs, p.datum);
-    if (haK) h += '<div class="ha-kontrolle"><span class="ha-ico">' + ICON_('haken') + '</span><div><b>Hausaufgabe kontrollieren</b><span>' + A.esc(haK.text) + ' · aufgegeben ' + A.tagName(A.tagVon(haK.datum)).slice(0, 2) + ' ' + A.fmtDateShort(haK.datum) + '</span></div></div>';
-    /* --- Abhaken als Kachelraster: Standard ist „alle dabei“ --- */
+    /* V130: Abhaken und Mitarbeit in EINER Klassenliste – pro Kind eine Zeile (Name · HA/MAT · Mitarbeit) */
     var punkte = A.checkpunkteFuer(kurs.id, p.stunde, p.datum) || [];
-    if (punkte.length) {
-      var index = A.checksDerStunde(p.datum, p.stunde);
-      var kacheln = sus.map(function (s) {
+    var index = punkte.length ? A.checksDerStunde(p.datum, p.stunde) : null;
+    var smileys = A.cfg('smileys'), mitAn = !!ansicht.mitarbeit;
+    if (punkte.length || mitAn) {
+      var zeilenK = sus.map(function (s) {
         var felder = punkte.map(function (pt) {
           var w = A.checkWert(index, s.id, pt.name);
           var z = A.CHECK_ZUSTAENDE[w];
@@ -10454,66 +10562,46 @@ VIEWS.stunde = {
             '<span class="chk-k">' + A.esc(pt.kurz || pt.name.slice(0, 4)) + '</span>' +
             '<span class="chk-z">' + z.zeichen + '</span></button>';
         }).join('');
-        return '<div class="kachel chk-kachel">' +
-          '<div class="kachel-name"><span class="nn">' + A.esc(A.susKurz(s)) + '</span>' +
-          vergessenBadge(kurs.id, s.id) + '</div>' +
-          '<div class="kachel-felder">' + felder + '</div></div>';
+        var btns = '', avg = '';
+        if (mitAn) {
+          var m = A.mitarbeitFuer(p.datum, p.stunde, s.id);
+          var wert = m ? String(m.wert) : '';
+          var schnitt = A.mitarbeitBewertung(kurs.id, s.id);
+          btns = smileys.map(function (sm) {
+            return '<button class="sm' + (mitSmileys_() ? '' : ' ico') + (wert === String(sm.wert) ? ' on' : '') + '" style="--mc:' + mitFarbe_(sm) + '" ' +
+              'data-act="mitarbeit" data-sus="' + s.id + '" data-wert="' + sm.wert + '" ' +
+              'title="' + A.esc(sm.label) + '" aria-label="' + A.esc(A.susName(s) + ' – ' + sm.label) + '">' +
+              mitSymbol_(sm) + '</button>';
+          }).join('');
+          avg = '<span class="avg">' + (schnitt ? 'Ø ' + A.fmtNote(schnitt.note, 1) : '–') +
+            (m && m.bemerkung ? ' <span class="mit-notiz-ico">' + ICON_('sprechblase') + '</span>' : '') + '</span>';
+        }
+        return '<div class="kachel mit-kachel sk-zeile">' +
+          '<div class="sk-name"' + (mitAn ? ' data-act="mitarbeit-notiz" data-sus="' + s.id + '"' : '') + '><span class="nn">' + A.esc(A.susName(s)) + '</span>' +
+          vergessenBadge(kurs.id, s.id) + avg + '</div>' +
+          (punkte.length ? '<div class="sk-checks">' + felder + '</div>' : '') +
+          (mitAn ? '<div class="smileys">' + btns + '</div>' : '') + '</div>';
       }).join('');
-
-      h += card('Abhaken',
-        '<div class="kachel-grid chk-p' + punkte.length + '">' + kacheln + '</div>' +
-        '<div class="chk-fuss" id="chkFuss">' + checkFussText(p.datum, p.stunde, kurs.id, punkte) + '</div>');
-      h += '<div class="btn-row">' +
-        '<button class="btn small" data-act="check-reset">Alle auf „dabei“</button>' +
-        '<button class="btn small" data-act="stunde-ansicht" data-kurs="' + kurs.id + '">Stunde anpassen</button></div>';
+      var cw = punkte.length ? punkte.length * 46 + (punkte.length - 1) * 6 : 0, mw = mitAn ? smileys.length * 38 + (smileys.length - 1) * 2 : 0;
+      var spalten = 'minmax(0,1fr)' + (cw ? ' ' + cw + 'px' : '') + (mw ? ' ' + mw + 'px' : '');
+      klasse += '<section class="st-abschnitt"><div class="st-titel">Klasse <span class="st-anz">' + sus.length + '</span></div>' +
+        '<div class="sk-tabelle" style="--skc:' + spalten + '"><div class="sk-kopf"><span>Name</span>' +
+          (punkte.length ? '<span>Abhaken</span>' : '') + (mitAn ? '<span>Mitarbeit</span>' : '') + '</div>' + zeilenK + '</div>' +
+        (punkte.length ? '<div class="chk-fuss" id="chkFuss">' + checkFussText(p.datum, p.stunde, kurs.id, punkte) + '</div>' : '') +
+        '<div class="btn-row st-unter">' +
+          (punkte.length ? '<button class="btn small" data-act="check-reset">Alle auf „dabei“</button>' : '') +
+          (mitAn ? '<button class="btn small" data-act="mitarbeit-rest">Mitarbeit: Rest auf ' + (smileys[2] ? (mitSmileys_() ? smileys[2].emoji : '„' + A.esc(smileys[2].label) + '“') : '😐') + '</button>' +
+            '<button class="btn small" data-act="mitarbeit-leeren">Mitarbeit leeren</button>' : '') +
+        '</div></section>';
     }
-
-    /* --- Mitarbeit, ebenfalls als Kachelraster --- */
-    var smileys = A.cfg('smileys');
-    if (ansicht.mitarbeit) {
-    var mkacheln = sus.map(function (s) {
-      var m = A.mitarbeitFuer(p.datum, p.stunde, s.id);
-      var wert = m ? String(m.wert) : '';
-      var schnitt = A.mitarbeitBewertung(kurs.id, s.id);
-      var btns = smileys.map(function (sm) {
-        return '<button class="sm' + (mitSmileys_() ? '' : ' ico') + (wert === String(sm.wert) ? ' on' : '') + '" style="--mc:' + mitFarbe_(sm) + '" ' +
-          'data-act="mitarbeit" data-sus="' + s.id + '" data-wert="' + sm.wert + '" ' +
-          'title="' + A.esc(sm.label) + '" aria-label="' + A.esc(A.susName(s) + ' – ' + sm.label) + '">' +
-          mitSymbol_(sm) + '</button>';
-      }).join('');
-      return '<div class="kachel mit-kachel">' +
-        '<div class="kachel-name" data-act="mitarbeit-notiz" data-sus="' + s.id + '">' +
-          '<span class="nn">' + A.esc(A.susKurz(s)) + '</span>' +
-          '<span class="avg">' + (schnitt ? 'Ø ' + A.fmtNote(schnitt.note, 1) : '–') +
-          (m && m.bemerkung ? ' <span class="mit-notiz-ico">' + ICON_('sprechblase') + '</span>' : '') + '</span>' +
-        '</div><div class="smileys">' + btns + '</div></div>';
-    }).join('');
-
-    h += card('Mitarbeit', '<div class="kachel-grid mit-grid">' + mkacheln + '</div>' +
-      '<div class="mitarbeit-actions">' +
-        '<button class="btn small" data-act="mitarbeit-rest">Rest auf ' +
-          (smileys[2] ? (mitSmileys_() ? smileys[2].emoji : '„' + A.esc(smileys[2].label) + '“') : '😐') + '</button>' +
-        '<button class="btn small" data-act="mitarbeit-leeren">Alle leeren</button>' +
-      '</div>');
-    }
-
-    if (ansicht.werkzeuge) h += '<div class="stunden-tools">' +
-      '<button class="btn" data-act="zufall-sus">' + ICON_('wuerfel') + '<span>Zufall</span></button>' +
-      '<button class="btn" data-act="gruppen">' + ICON_('users') + '<span>Gruppen</span></button>' +
-      '<button class="btn" data-act="gruppenpuzzle">' + ICON_('puzzle') + '<span>Puzzle</span></button>' +
-      '<button class="btn" data-act="aufgabe-neu" data-kurs="' + kurs.id + '">' + ICON_('liste') + '<span>Liste</span></button>' +
-      '</div>';
 
     var ubV = uebertragVon_(kurs, p.datum);
-    h += '<button class="btn block stunde-abschluss" data-act="stunde-abschliessen" data-kurs="' + kurs.id + '" data-datum="' + p.datum + '" data-von="' + p.stunde + '" data-bis="' + (p.bis || p.stunde) + '">' +
+    klasse += '<button class="btn block stunde-abschluss" data-act="stunde-abschliessen" data-kurs="' + kurs.id + '" data-datum="' + p.datum + '" data-von="' + p.stunde + '" data-bis="' + (p.bis || p.stunde) + '">' +
       ICON_('pfeil') + '<span>' + (ubV ? 'Übertrag in die nächste Stunde ändern' : 'Stunde abschließen: Rest & Hausaufgabe') + '</span></button>';
-    h += '<button class="btn block" data-act="open-kurs" data-kurs="' + kurs.id + '">' + (kursMitNoten_(kurs) ? 'Noten von ' : 'Kurs ') +
-      A.esc(A.kursLabel(kurs)) + (kursMitNoten_(kurs) ? '' : ' öffnen') + '</button>';
-    h += '<button class="btn block sa-link" data-act="stunde-ansicht" data-kurs="' + kurs.id + '">' + ICON_('regler') + '<span>Stunde für ' + A.esc(A.kursLabel(kurs)) + ' anpassen</span></button>';
-    return h;
+    /* V130: Laptop: links die Klasse, rechts Plan & Offenes. Handy: Plan → Klasse → Offenes */
+    return h + '<div class="st-layout">' + (oben ? '<div class="st-oben">' + oben + '</div>' : '') + '<div class="st-klasse">' + klasse + '</div>' + (unten ? '<div class="st-unten">' + unten + '</div>' : '') + '</div>';
   }
 };
-
 /* ====================================================================== */
 /*  Stundenplan                                                           */
 /* ====================================================================== */
@@ -15281,6 +15369,8 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V130', ['Stunde: Abhaken und Mitarbeit stehen jetzt in einer Klassenliste – pro Kind eine Zeile mit HA/MAT und Mitarbeit. Am Laptop links die Klasse, rechts Unterrichtsreihe, HA-Kontrolle, Strafarbeiten und Listen; auf dem Handy erst der Plan, dann die Klasse, dann das Offene.']],
+  ['V129', ['Einzelne Stunde aufgeräumt wie „Heute“: Kurs groß oben mit Datum, Stunde und Uhrzeit, alle Werkzeuge (Noten, Zufall, Gruppen, Puzzle, Liste, Kurs, Anpassen) in einer Leiste darunter, Abschnitte als schlichte Überschriften und Listen statt Kästen.']],
   ['V128', ['Plan neu im Notion-Look: Kopf wie bei „Heute“, Kurse als schlichte Tags, der Stundenplan als Tabelle mit feinen Linien, Uhrzeiten und markiertem heutigen Tag.', 'Auf dem Handy sind Listen, Knöpfe und Untertitel etwas größer.']],
   ['V127', ['Aufgeräumter, mehr wie Notion: Stunden, Aufgaben und Elternkommunikation stehen als Listen mit feinen Linien statt als Kacheln; Aktionen sitzen rechts in der Zeile. Die Bereiche in Klasse, Fach und Mehr erscheinen als schlichte Seitenliste.']],
   ['V126', ['Sync: Statt der Hinweis-Karte unter „Heute“ färbt sich der Pfeil oben – orange, wenn Änderungen warten, rot bei Verbindungsstörung. Ein Speicherproblem erscheint nur noch als kleiner Kasten.', 'Anmeldung: Unter Mehr → Anmeldung einstellbar, wie lange du auf diesem Gerät angemeldet bleibst – bis Mitternacht, 7 oder 30 Tage.', 'Abgleich schneller: Neue Daten von anderen Geräten kommen bei offener App nach wenigen Sekunden an.', 'Gesprächsmappe und Protokoll sind jetzt eins („Elterngespräch“ im Profil): oben die Lage auf einen Blick, darunter der Leitfaden mit sechs Themen – zu jedem die passenden Infos und direkt daneben bzw. darunter ein Notizfeld. Unten „Gespräch speichern“. Das PDF hat denselben Aufbau.']],
