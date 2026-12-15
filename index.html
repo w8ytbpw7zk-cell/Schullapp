@@ -3602,6 +3602,13 @@ input:focus,select:focus,textarea:focus{background:var(--surface)!important}
 #modalHost .ab-item.offen{background:color-mix(in srgb,#c86f2d 12%,var(--flaeche))}
 #modalHost .ab-item.offen .ab-haken{background:transparent;box-shadow:inset 0 0 0 2px #c86f2d}
 #modalHost .ab-item.offen .ab-haken::after{display:none}
+/* V134: Status sichtbar machen */
+#modalHost .ab-item .ab-text{flex:1;min-width:0}
+#modalHost .ab-item .ab-status{flex:none;font-size:12px;font-weight:600;color:var(--good,#1f8a53)}
+#modalHost .ab-item .ab-status::before{content:"geschafft"}
+#modalHost .ab-item.offen .ab-status{color:#c86f2d}
+#modalHost .ab-item.offen .ab-status::before{content:"→ nächste Stunde"}
+#modalHost .ab-item:not(.offen){background:color-mix(in srgb,var(--good,#1f8a53) 9%,var(--flaeche))}
 @media(prefers-color-scheme:dark){.ub-kopf{color:#e7a06a}}
 
 /* =====================================================================
@@ -4121,7 +4128,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V132';
+var APP_VERSION = 'V134';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -4442,7 +4449,24 @@ var Krypto = {
       return self._neu(uid, pw);
     });
   },
-  _tagSchluessel: function (db, uid) {
+  /* V133: Datenbank für den gemerkten Schlüssel – auch wenn der Gerätespeicher auf localStorage ausweichen musste. */
+  _kv: function (db) {
+    if (db) return Promise.resolve(db);
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function warte() {
+        if (Store._db) return resolve(Store._db);
+        if (Store._kvSpaet) return resolve(Store._kvSpaet);
+        if (Date.now() - t0 > 8000) return resolve(null);
+        setTimeout(warte, 200);
+      })();
+    });
+  },
+  _tagSchluessel: function (db0, uid) {
+    var self = this;
+    return this._kv(db0).then(function (db) { return self._tagSchluesselDb(db, uid); });
+  },
+  _tagSchluesselDb: function (db, uid) {
     var self = this;
     if (!db) return Promise.resolve(null);
     return new Promise(function (resolve) {
@@ -4458,7 +4482,11 @@ var Krypto = {
       } catch (e) { resolve(null); }
     });
   },
-  _tagMerken: function (db, uid, key) {
+  _tagMerken: function (db0, uid, key) {
+    var self = this;
+    return this._kv(db0).then(function (db) { return self._tagMerkenDb(db, uid, key); });
+  },
+  _tagMerkenDb: function (db, uid, key) {
     if (!db) return Promise.resolve(false);
     return new Promise(function (resolve) {
       try {
@@ -4470,6 +4498,7 @@ var Krypto = {
     });
   },
   _tagLoeschen: function (db, uid) {
+    db = db || Store._db || Store._kvSpaet;
     if (!db) return;
     try { db.transaction('kv', 'readwrite').objectStore('kv').delete('ek:' + uid); } catch (e) {}
   },
@@ -4598,6 +4627,9 @@ var Store = {
         rq.onsuccess = function () {
           var db = rq.result;
           db.onversionchange = function () { try { db.close(); } catch (e) {} self._db = null; self._openP = null; self.mode = 'ls'; };
+          /* V133: Kam die Datenbank erst nach der 4-s-Wache, nutzt wenigstens die Anmeldung (Krypto) sie –
+             sonst könnte der entsperrte Schlüssel nicht gemerkt werden und man müsste sich bei jedem Start anmelden. */
+          if (fertig) { self._kvSpaet = db; return; }
           ende(db);
         };
         rq.onerror = function () { ende(null); };
@@ -8009,8 +8041,21 @@ function kryptoSperreZeigen_() {
   var b = document.getElementById('offlineOpenBtn'); if (b) b.hidden = true;
 }
 
+/* V133: Die Dauer „Angemeldet bleiben“ ist eine Kontoeinstellung (synchronisiert). Jedes Gerät übernimmt
+   sie in seinen lokalen Speicher, sobald es entsperrt ist – sonst galt sie nur auf dem Gerät, auf dem sie
+   gewählt wurde (auch Safari-Tab und Home-Bildschirm-App sind getrennte Geräte). */
+function anmeldeDauerAbgleichen_() {
+  try {
+    var t = Number(A.cfg('anmeldeTage')) || 0;
+    if ([1, 7, 30].indexOf(t) < 0 || t === A.Krypto.tage()) return;
+    A.LS.set('anmeldeTage', t);
+    var uid = authDailyUserId_();
+    if (uid && A.Auth.isLoggedIn()) { anmeldungHeuteMerken_(); A.Krypto.dauerUebernehmen(uid, A.Store._db); }
+  } catch (e) {}
+}
 function startAuthenticatedApp(pullNow) {
   if (A.Krypto.gesperrt) { kryptoSperreZeigen_(); return; }
+  setTimeout(anmeldeDauerAbgleichen_, 0);
   hideAuth();
   if (A.Krypto.hinweis) { var kh = A.Krypto.hinweis; A.Krypto.hinweis = ''; setTimeout(function () { window.toast(kh, true); }, 600); }
   A.migriere();
@@ -8022,7 +8067,7 @@ function startAuthenticatedApp(pullNow) {
   setTimeout(function(){try{craftKarteiAutoEnsure_(false);}catch(e){}},1800);
   setTimeout(klassenDuplikateFragen_, 700);
   if (pullNow !== false && A.Sync.configured()) {
-    A.Sync.pull().then(function () { render();klassenDuplikateFragen_();setTimeout(function(){try{craftKarteiAutoEnsure_(false);}catch(e){}},400); }).catch(function (e) {
+    A.Sync.pull().then(function () { render();anmeldeDauerAbgleichen_();klassenDuplikateFragen_();setTimeout(function(){try{craftKarteiAutoEnsure_(false);}catch(e){}},400); }).catch(function (e) {
       if (e && /auth|angemeldet|abgelaufen/i.test(String(e.message || e))) {
         A.Auth.logout().then(function () { showAuth('login'); });
       }
@@ -9071,6 +9116,29 @@ function craftNamenEntfernen_(t){
 }
 function craftTaskText_(it){return craftNamenEntfernen_(craftTaskText0_(it));}
 function craftTaskText0_(it){var name='ein Kind';if(it.typ==='vergessen')return 'Elternnachricht prüfen: '+name+' · '+it.h.punkt+' '+it.h.anzahl+'×'+(it.kurs&&it.kurs.fach?' · '+it.kurs.fach:'');if(it.typ==='positiv')return 'Positive Elternrückmeldung erwägen: '+name+(it.kurs&&it.kurs.fach?' · '+it.kurs.fach:'');if(it.typ==='liste')return 'Einsammel-Liste prüfen: '+it.a.titel+(it.offen!==undefined?' · '+it.offen+' offen':'');if(it.typ==='wiedervorlage')return 'Wiedervorlage Elternkontakt: '+name;if(it.typ==='straf')return 'Offene Strafarbeit prüfen: '+name+(it.kurs&&it.kurs.fach?' · '+it.kurs.fach:'');return it.titel||'Schulapp-Aufgabe';}
+/* V134: Hausaufgabe in die Spalte „HA“ der nächsten Stunde (Zeile „6f D“ o. ä.) der Tagesnotiz schreiben. */
+function craftMdZellen_(z){var t=String(z||'').trim();if(t.charAt(0)==='|')t=t.slice(1);if(t.slice(-1)==='|'&&t.slice(-2)!=='\\|')t=t.slice(0,-1);var out=[],cur='';for(var i=0;i<t.length;i++){var ch=t.charAt(i);if(ch==='\\'&&t.charAt(i+1)==='|'){cur+='\\|';i++;continue;}if(ch==='|'){out.push(cur);cur='';continue;}cur+=ch;}out.push(cur);return out;}
+function craftHaInZelle_(ziel,kurs,ha){
+  return craftJson_('blocks?date='+encodeURIComponent(ziel)+'&maxDepth=1').then(function(j){
+    var seite=j&&j.data&&j.data[0]?j.data[0]:j;if(!seite||!seite.id)throw new Error('Tagesnotiz nicht gefunden');
+    var istHa=function(h){return /^\s*(ha|hausaufgaben?)\s*$/i.test(h);};
+    var tab=(seite.content||[]).filter(function(b){if(b.type!=='table')return false;var k=craftMdZellen_(String(b.markdown||'').split('\n')[0]);return k.some(function(h){return /stunde/i.test(h);})&&k.some(istHa);})[0];
+    if(!tab)throw new Error('Keine Tabelle mit Spalte „HA“');
+    var zeilen=String(tab.markdown).split('\n'),kopf=craftMdZellen_(zeilen[0]);
+    var iS=kopf.findIndex(function(h){return /stunde/i.test(h);}),iH=kopf.findIndex(istHa);
+    var kl=A.klasseVonKurs(kurs),kn=kl?String(kl.name).replace(/\s+/g,'').toLowerCase():'',fb=craftFachNorm_(kurs.fach);
+    for(var r=2;r<zeilen.length;r++){
+      var z=craftMdZellen_(zeilen[r]);var c=String(z[iS]||'').trim(),m=c.match(/^(\S+)\s*(.*)$/);
+      if(!m||m[1].toLowerCase()!==kn)continue;var rest=craftFachNorm_(m[2]);if(!rest||!(fb.indexOf(rest)===0||rest.indexOf(fb)===0))continue;
+      var cur=String(z[iH]||'').trim(),neu=String(ha).replace(/\|/g,'\\|').replace(/\n/g,' ');
+      if(cur.indexOf(neu)>=0)return 'schon';
+      z[iH]=' '+(!cur||/^[-–]$/.test(cur)?neu:cur+' · '+neu)+' ';
+      zeilen[r]='|'+z.join('|')+'|';
+      return craftJson_('blocks',{method:'PUT',body:{blocks:[{id:tab.id,markdown:zeilen.join('\n')}]}}).then(function(){return 'ok';});
+    }
+    throw new Error('Keine Zeile für '+(kl?kl.name:'')+' '+(kurs.fach||'')+' in der Tabelle');
+  });
+}
 /* V84: To-do als lila Callout-Aufgabe in die Tagesnotiz (wie deine anderen To-dos); Fallback: normale Aufgabe */
 var CRAFT_LILA_={color:'#9500c2',colorDark:'#edb2ff'};
 function craftJson_(path,opt){var c=craftApiConfig_();opt=opt||{};var init={method:opt.method||'GET',headers:{'Accept':'application/json'}};if(opt.body!==undefined){init.headers['Content-Type']='application/json';init.body=JSON.stringify(opt.body);}
@@ -10524,7 +10592,7 @@ VIEWS.stunde = {
       (pz && pz.raum ? '<div class="prop-row"><span class="prop-k">Raum</span><span class="prop-v">' + A.esc(pz.raum) + '</span></div>' : '') +
       (st.notiz ? '<div class="prop-row"><span class="prop-k">Notiz</span><span class="prop-v">' + A.esc(st.notiz) + '</span></div>' : '') +
       (kurs && craftTagLinks_(p.datum, kurs, p.stunde, p.bis).length ? '<div class="prop-row"><span class="prop-k">Inhalt</span><span class="prop-v craft-links">' + craftTagLinks_(p.datum, kurs, p.stunde, p.bis).map(function (x) { return x.block ? '<button class="craft-link-btn" data-act="craft-stunde-oeffnen" data-block="' + A.esc(x.block) + '">' + A.esc(x.text) + ' <span>↗</span></button>' : '<span>' + A.esc(x.text) + '</span>'; }).join('') + '</span></div>' : '') +
-      (kurs && craftTagSonstiges_(p.datum, kurs).length ? '<div class="prop-row"><span class="prop-k">Sonstiges</span><span class="prop-v">' + A.esc(craftTagSonstiges_(p.datum, kurs).join(' · ')) + '</span></div>' : '') +
+      (kurs && craftTagSonstiges_(p.datum, kurs, 'sonst').length ? '<div class="prop-row"><span class="prop-k">Hinweis</span><span class="prop-v">' + A.esc(craftTagSonstiges_(p.datum, kurs, 'sonst').join(' · ')) + '</span></div>' : '') +
       '</div>';
 
     if (!kurs) return h + card('', empty('👥', 'Zu dieser Stunde ist kein Kurs hinterlegt.'));
@@ -10555,6 +10623,7 @@ VIEWS.stunde = {
         (ueb.ha ? '<div class="ub-zeile"><span class="ub-k">HA kontrollieren</span><span class="ub-v">' + A.esc(ueb.ha) + '</span></div>' : '') + '</div>';
     }
     var haK = craftHaKontrolle_(kurs, p.datum);
+    if (haK && ueb && ueb.ha && haK.text.indexOf(ueb.ha) >= 0) haK = null; /* V134: steht schon im Übertrag */
     if (haK) oben += '<div class="ha-kontrolle"><span class="ha-ico">' + ICON_('haken') + '</span><div><b>Hausaufgabe kontrollieren</b><span>' + A.esc(haK.text) + ' · aufgegeben ' + A.tagName(A.tagVon(haK.datum)).slice(0, 2) + ' ' + A.fmtDateShort(haK.datum) + '</span></div></div>';
     var offeneStrafen = ansicht.strafen ? A.offeneStrafarbeiten(kurs.id).filter(function (x) { var ns = x.aufgabe.nachsitzen; return !ns || ns.datum <= p.datum; }) : [];
     if (offeneStrafen.length) {
@@ -11080,7 +11149,7 @@ function craftTagLinks_(datum,kurs,von,bis){
   var roh=craftTagParse_(md,kurs,von,bis,true);return roh||[];
 }
 /* V87: Spalte „Sonstiges“ (z. B. „HA: Akk.“, „Merkblatt“) */
-function craftTagSonstiges_(datum,kurs){
+function craftTagSonstiges_(datum,kurs,nur){
   /* V115: liest „Sonstiges“ (alt) und die neuen Spalten „HA“ und „Mitbringen / Hinweis“. Einträge aus „HA“ bekommen „HA: “ davor. */
   var cache=craftPlanCache_(),md=VORSCHAU_AKTIV?craftDemoTag_(datum):(cache.tage&&cache.tage[datum]&&cache.tage[datum].md);
   if(!md||!kurs)return [];
@@ -11091,7 +11160,7 @@ function craftTagSonstiges_(datum,kurs){
   var spalten=[];t.kopf.forEach(function(h,i){if(istHa(h))spalten.push({i:i,ha:true});else if(istSonst(h))spalten.push({i:i,ha:false});});
   var kl=A.klasseVonKurs(kurs),kn=kl?String(kl.name).replace(/\s+/g,'').toLowerCase():'',fb=craftFachNorm_(kurs.fach),out=[];
   t.zeilen.forEach(function(z){var c=String(z[is]||'').trim(),m=c.match(/^(\S+)\s*(.*)$/);if(!m||m[1].toLowerCase()!==kn)return;var rest=craftFachNorm_(m[2]);if(!rest||!(fb.indexOf(rest)===0||rest.indexOf(fb)===0))return;
-    spalten.forEach(function(sp){var x=craftMdText_(z[sp.i]||'');if(!x||/^[-–]$/.test(x))return;if(sp.ha&&!/^(ha|hausaufgabe)/i.test(x))x='HA: '+x;if(out.indexOf(x)<0)out.push(x);});});
+    spalten.forEach(function(sp){if(nur==='ha'&&!sp.ha)return;if(nur==='sonst'&&sp.ha)return;var x=craftMdText_(z[sp.i]||'');if(!x||/^[-–]$/.test(x))return;if(sp.ha&&!/^(ha|hausaufgabe)/i.test(x))x='HA: '+x;if(out.indexOf(x)<0)out.push(x);});});
   return out;
 }
 function craftHaText_(eintraege){return eintraege.filter(function(x){return /^(ha|hausaufgabe)/i.test(x);}).map(function(x){return x.replace(/^(ha|hausaufgaben?)\s*:?\s*/i,'').trim()||x;});}
@@ -11107,8 +11176,12 @@ function naechsteStundeDatum_(kurs,datum){
 function uebertragFuer_(kurs,datum){var m=A.cfg('stundenUebertrag')||{};return m[kurs.id+'|'+datum]||null;}
 function uebertragVon_(kurs,datum){var m=A.cfg('stundenUebertrag')||{},out=null;Object.keys(m).forEach(function(k){var r=m[k];if(r&&r.kursId===kurs.id&&r.von===datum)out={ziel:k.split('|')[1],r:r};});return out;}
 function craftHaKontrolle_(kurs,datum){
-  if(!kurs)return null;var vd=vorigeStundeDatum_(kurs,datum);if(!vd)return null;
-  var ha=craftHaText_(craftTagSonstiges_(vd,kurs));return ha.length?{datum:vd,text:ha.join(' · ')}:null;
+  /* V134: Die Spalte „HA“ einer Stunde = Hausaufgabe, die IN dieser Stunde fällig ist (so trägt „Stunde abschließen“ sie ein).
+     Ältere „HA: …“-Einträge in „Sonstiges“ gelten weiter als in der vorigen Stunde aufgegeben. */
+  if(!kurs)return null;var vd=vorigeStundeDatum_(kurs,datum);
+  var ha=craftHaText_(craftTagSonstiges_(datum,kurs,'ha'));
+  if(vd)craftHaText_(craftTagSonstiges_(vd,kurs,'sonst')).forEach(function(x){if(ha.indexOf(x)<0)ha.push(x);});
+  return ha.length?{datum:vd||datum,text:ha.join(' · ')}:null;
 }
 function craftDemoTag_(datum){if(datum===A.todayISO())return CRAFT_TAG_DEMO_;var v=null;try{var k=A.alleKurse().filter(function(k){var kl=A.klasseVonKurs(k);return kl&&kl.name==='4a'&&k.fach==='Deutsch';})[0];v=k?vorigeStundeDatum_(k,A.todayISO()):null;}catch(e){}return datum===v?'| Stunde | Sonstiges | Inhalt |\n| --- | --- | --- |\n| 4a D | HA: S. 34 Nr. 2 | Fabel lesen |':'';}
 
@@ -11979,7 +12052,7 @@ VIEWS.mehr = {
       '<button class="row" data-act="heute-anpassen"><div class="row-main"><div class="row-title">Startseite anpassen</div><div class="row-sub">Blöcke unter „Heute“ verschieben oder ausblenden</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="startseite"><div class="row-main"><div class="row-title">Startseite</div><div class="row-sub">' + ({heute:'Heute',plan:'Stundenplan',klassen:'Klassen',noten:'Noten'}[A.cfg('startseite')||'heute']) + '</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="auto-lock"><div class="row-main"><div class="row-title">Automatisch sperren</div><div class="row-sub">' + (A.cfg('autoLockMin') ? 'nach ' + A.cfg('autoLockMin') + ' Minute(n) im Hintergrund' : 'aus') + '</div></div><div class="chev">›</div></button>' +
-      '<button class="row" data-act="daily-login"><div class="row-main"><div class="row-title">Anmeldung</div><div class="row-sub">' + (A.Krypto.tage() === 1 ? 'gilt bis Mitternacht' : 'bleibt ' + A.Krypto.tage() + ' Tage angemeldet') + '</div></div><div class="chev">›</div></button>' +
+      '<button class="row" data-act="daily-login"><div class="row-main"><div class="row-title">Anmeldung</div><div class="row-sub">' + (A.Krypto.tage() === 1 ? 'gilt bis Mitternacht' : 'bleibt ' + A.Krypto.tage() + ' Tage angemeldet') + ' · alle Geräte' + '</div></div><div class="chev">›</div></button>' +
       '<button class="row" data-act="biometrie"><div class="row-main"><div class="row-title">Face ID / Touch ID</div>' +
         '<div class="row-sub"><span class="security-status"><i class="security-dot ' + (biometrieAktiv() ? 'on' : '') + '"></i>' +
         (biometrieAktiv() ? 'Schnellanmeldung auf diesem Gerät aktiv' : 'nicht eingerichtet') +
@@ -12917,11 +12990,11 @@ ACT['stunde-abschliessen'] = function (el) {
   var alt = uebertragVon_(kurs, datum), altR = alt ? alt.r : { rest: [], ha: '' };
   var nichtGeschafft = {}; (altR.rest || []).forEach(function (t) { nichtGeschafft[t] = 1; });
   var frei = (altR.rest || []).filter(function (t) { return geplant.indexOf(t) < 0; }).join('\n');
-  var body = '<div class="hint-box">' + (ziel ? 'Nächste Stunde ' + A.esc(A.kursLabel(kurs)) + ': <b>' + A.tagName(A.tagVon(ziel)) + ', ' + A.fmtDate(ziel) + '</b>. Dort erscheint der Übertrag – und als lila Aufgabe in der Craft-Tagesnotiz.' : 'Keine nächste Stunde im Stundenplan gefunden.') + '</div>' +
-    (geplant.length ? '<div class="field"><label>Geplant war – antippen, was <u>nicht</u> geschafft wurde</label><div class="sa-ab" id="abGeplant">' +
-      geplant.map(function (t, i) { return '<button type="button" class="ab-item' + (nichtGeschafft[t] ? ' offen' : '') + '" data-ab="' + i + '"><span class="ab-haken"></span><span>' + A.esc(t) + '</span></button>'; }).join('') + '</div></div>' : '') +
+  var body = '<div class="hint-box">' + (ziel ? 'Nächste Stunde ' + A.esc(A.kursLabel(kurs)) + ': <b>' + A.tagName(A.tagVon(ziel)) + ', ' + A.fmtDate(ziel) + '</b>. Dort erscheint der Übertrag. In der Craft-Tagesnotiz stehen Reste als lila Aufgabe, die Hausaufgabe in der Spalte „HA“.' : 'Keine nächste Stunde im Stundenplan gefunden.') + '</div>' +
+    (geplant.length ? '<div class="field"><label>Geplant war – alles ist als geschafft abgehakt. Antippen, was <u>nicht</u> geschafft wurde:</label><div class="sa-ab" id="abGeplant">' +
+      geplant.map(function (t, i) { return '<button type="button" class="ab-item' + (nichtGeschafft[t] ? ' offen' : '') + '" data-ab="' + i + '" aria-pressed="' + (nichtGeschafft[t] ? 'true' : 'false') + '"><span class="ab-haken"></span><span class="ab-text">' + A.esc(t) + '</span><span class="ab-status"></span></button>'; }).join('') + '</div></div>' : '') +
     '<div class="field"><label>' + (geplant.length ? 'Sonst noch offen (optional)' : 'Was ist noch offen?') + '</label><textarea id="abRest" rows="2" placeholder="z. B. Aufgabe 3 und 4 auf dem Blatt">' + A.esc(frei) + '</textarea></div>' +
-    '<div class="field"><label>Hausaufgabe</label><input id="abHa" placeholder="z. B. AB Fabel S. 2 fertig" value="' + A.esc(altR.ha || '') + '"></div>' +
+    '<div class="field"><label>Hausaufgabe (kommt in Craft in die Spalte „HA“ der nächsten Stunde)</label><input id="abHa" placeholder="z. B. AB Fabel S. 2 fertig" value="' + A.esc(altR.ha || '') + '"></div>' +
     '<p class="small muted" style="margin:4px 2px 0">Namen von Kindern gehören hier nicht hinein – der Text geht so nach Craft.</p>';
   Modal.open({
     title: 'Stunde abschließen · ' + A.kursLabel(kurs),
@@ -12929,7 +13002,7 @@ ACT['stunde-abschliessen'] = function (el) {
     foot: (alt ? '<button class="btn" id="abWeg">Übertrag löschen</button>' : '') + '<button class="btn primary" id="abSave"' + (ziel ? '' : ' disabled') + '>Übertragen</button>',
     after: function (bg, close) {
       var g = bg.querySelector('#abGeplant');
-      if (g) g.addEventListener('click', function (e) { var b = e.target.closest('[data-ab]'); if (b) b.classList.toggle('offen'); });
+      if (g) g.addEventListener('click', function (e) { var b = e.target.closest('[data-ab]'); if (b) { b.classList.toggle('offen'); b.setAttribute('aria-pressed', b.classList.contains('offen') ? 'true' : 'false'); } });
       var weg = bg.querySelector('#abWeg');
       if (weg) weg.addEventListener('click', function () { var m = A.clone(A.cfg('stundenUebertrag') || {}); delete m[kurs.id + '|' + alt.ziel]; A.setCfg('stundenUebertrag', m); close(); render(); window.toast('Übertrag gelöscht (in Craft bitte von Hand entfernen)'); });
       bg.querySelector('#abSave').addEventListener('click', function () {
@@ -12950,12 +13023,15 @@ ACT['stunde-abschliessen'] = function (el) {
         var neuTexte = [];
         var altRest = alt && alt.ziel === ziel ? (altR.rest || []) : [], altHa = alt && alt.ziel === ziel ? altR.ha : '';
         rest.filter(function (t) { return altRest.indexOf(t) < 0; }).forEach(function (t) { neuTexte.push(kurz + ' · Rest vom ' + A.fmtDateShort(datum) + ': ' + t); });
-        if (ha && ha !== altHa) neuTexte.push(kurz + ' · HA kontrollieren: ' + ha);
-        if (!neuTexte.length || VORSCHAU_AKTIV || !craftTodoVerbunden_()) { window.toast('Übertragen auf ' + A.fmtDateShort(ziel)); return; }
+        var haNeu = ha && ha !== altHa ? craftNamenEntfernen_(ha) : '';
+        if ((!neuTexte.length && !haNeu) || VORSCHAU_AKTIV || !craftTodoVerbunden_()) { window.toast('Übertragen auf ' + A.fmtDateShort(ziel)); return; }
         neuTexte = neuTexte.map(craftNamenEntfernen_);
-        craftTodoLila_(neuTexte, ziel)
-          .catch(function () { return craftPostTasksEinfach_(neuTexte.map(function (t) { return { typ: 'text', titel: t }; }), ziel); })
-          .then(function () { window.toast('Übertragen auf ' + A.fmtDateShort(ziel) + ' – steht auch in Craft'); })
+        var restP = neuTexte.length ? craftTodoLila_(neuTexte, ziel).catch(function () { return craftPostTasksEinfach_(neuTexte.map(function (t) { return { typ: 'text', titel: t }; }), ziel); }) : Promise.resolve();
+        /* V134: Hausaufgabe in die Spalte „HA“ der nächsten Stunde; klappt das nicht (keine Tabelle/Zeile), als lila Aufgabe. */
+        var haWeg = '';
+        var haP = haNeu ? craftHaInZelle_(ziel, kurs, haNeu).then(function () { haWeg = 'zelle'; }, function () { haWeg = 'aufgabe'; return craftTodoLila_([craftNamenEntfernen_(kurz + ' · HA kontrollieren: ' + haNeu)], ziel); }) : Promise.resolve();
+        Promise.all([restP, haP])
+          .then(function () { try { craftPlanAuffrischen_(ziel, true); } catch (e) {} window.toast('Übertragen auf ' + A.fmtDateShort(ziel) + (haWeg === 'zelle' ? ' – HA steht in Craft in der Spalte „HA“' : ' – steht auch in Craft')); })
           .catch(function (e) { window.toast('In der App übertragen, Craft hat nicht geklappt (' + (e && e.message ? e.message : 'Fehler') + ')', true); });
       });
     }
@@ -15471,6 +15547,8 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V134', ['Stunde abschließen: Geplantes ist als „geschafft“ abgehakt (grün); was nicht geschafft wurde, antippen (orange, „→ nächste Stunde“).', 'Die Hausaufgabe kommt in Craft jetzt in die Spalte „HA“ der nächsten Stunde dieses Kurses statt als Aufgabe. In der Stunde erscheint sie als „Hausaufgabe kontrollieren“.']],
+  ['V133', ['Angemeldet bleiben (7 oder 30 Tage) gilt jetzt für alle Geräte: Die Einstellung wird mit dem Konto synchronisiert. Jedes Gerät übernimmt sie nach einer Anmeldung mit Passwort – vorher galt sie nur auf dem Gerät, auf dem sie gewählt wurde.']],
   ['V132', ['Profil → Fach: „Was brauche ich für …?“ direkt im Fach – mit Schriftlich- und Mündlich-Schnitt und der nötigen Note einmal mit und einmal ohne Mündlich.', 'Stunde: Die Klassenliste ist abwechselnd hinterlegt, die Namen sind kräftiger – auf dem Handy leichter auseinanderzuhalten.']],
   ['V131', ['Stunde auf dem Handy: Die Klassenliste ist kompakt – pro Kind eine Zeile mit Kurzname, HA/MAT und Mitarbeit, ungefähr halb so lang wie vorher.']],
   ['V130', ['Stunde: Abhaken und Mitarbeit stehen jetzt in einer Klassenliste – pro Kind eine Zeile mit HA/MAT und Mitarbeit. Am Laptop links die Klasse, rechts Unterrichtsreihe, HA-Kontrolle, Strafarbeiten und Listen; auf dem Handy erst der Plan, dann die Klasse, dann das Offene.']],
@@ -15871,9 +15949,9 @@ ACT['auto-lock'] = function(){Modal.form({title:'Automatisch sperren',hinweis:'F
 ACT['daily-login'] = function(){
   /* V126: wie bei Lehrermeister einstellbar, wie lange die Anmeldung auf diesem Gerät gilt */
   var t=A.Krypto.tage();
-  Modal.form({title:'Anmeldung auf diesem Gerät',hinweis:'Solange die Anmeldung gilt, öffnet sich die App ohne Passwort. Die Daten auf dem Gerät bleiben verschlüsselt; der Schlüssel liegt nicht auslesbar im Browser dieses Geräts. Wähle 7 oder 30 Tage nur auf Geräten mit eigener Sperre (Mac-Passwort/FileVault, Code am iPad). „Abmelden“ beendet die Anmeldung sofort.',
+  Modal.form({title:'Angemeldet bleiben',hinweis:'Die Einstellung gilt für alle deine Geräte. Ein anderes Gerät übernimmt sie, sobald du dich dort einmal mit Passwort anmeldest. Solange die Anmeldung gilt, öffnet sich die App ohne Passwort. Die Daten auf dem Gerät bleiben verschlüsselt; der Schlüssel liegt nicht auslesbar im Browser dieses Geräts. Wähle 7 oder 30 Tage nur auf Geräten mit eigener Sperre (Mac-Passwort/FileVault, Code am iPad). „Abmelden“ beendet die Anmeldung sofort.',
     fields:[{key:'tage',label:'Angemeldet bleiben',type:'select',value:String(t),options:[{value:'1',label:'bis Mitternacht (jeden Tag neu)'},{value:'7',label:'7 Tage'},{value:'30',label:'30 Tage'}]}],
-    onSave:function(v){var n=Number(v.tage)||1;A.LS.set('anmeldeTage',n);A.setCfg('dailyLogin',true);
+    onSave:function(v){var n=Number(v.tage)||1;A.LS.set('anmeldeTage',n);A.setCfg('anmeldeTage',n);A.setCfg('dailyLogin',true);
       var uid=authDailyUserId_();if(uid&&A.Auth.isLoggedIn()){anmeldungHeuteMerken_();try{A.Krypto.dauerUebernehmen(uid,A.Store._db);}catch(e){}}
       window.toast(n===1?'Anmeldung gilt bis Mitternacht':'Angemeldet für '+n+' Tage');render();},focus:false});
 };
