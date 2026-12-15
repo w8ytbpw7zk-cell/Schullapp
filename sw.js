@@ -6,7 +6,7 @@
  *   Version; offline öffnet sich die zuletzt geladene.
  * - Es wird immer eine gültige Antwort geliefert (behebt „Failed to convert value to 'Response'“).
  */
-const CACHE = 'schulapp-v127.1';
+const CACHE = 'schulapp-v128';
 const START = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
