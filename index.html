@@ -3786,6 +3786,14 @@ body .main .ma-seit span{font-size:12.5px;color:var(--ink-3)}
 body .main .ma-seit .link-btn{font-size:12.5px}
 body .main .ma-seit .btn{flex:none;white-space:nowrap}
 @media(max-width:420px){body .main .ma-seit{flex-direction:column;align-items:stretch}}
+
+/* V137: Leistungen nach Art gruppiert */
+body .main .lg-gruppe{margin:0 0 18px}
+body .main .lg-kopf{display:flex;align-items:center;gap:10px;margin:0 2px 8px}
+body .main .lg-kopf b{font-size:15px;font-weight:650;color:var(--ink)}
+body .main .lg-kopf span{font-size:12.5px;color:var(--ink-3)}
+body .main .lg-neu{margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink-3);font:inherit;font-size:18px;cursor:pointer}
+@media(hover:hover){body .main .lg-neu:hover{background:var(--nhover);color:var(--ink)}}
 </style>
 </head>
 <body>
@@ -3928,7 +3936,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V136';
+var APP_VERSION = 'V137';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -6624,6 +6632,42 @@ var FERIEN_BW = [
   ['2028-07-27', '2028-09-09', 'Sommerferien']
 ];
 
+/* V137: Abschnitte zwischen den Ferien (z. B. „Herbst → Winter“, „Winter → Fasnacht“) – für mündliche Noten. */
+function ferienKurz_(name) {
+  var n = String(name || '');
+  if (/sommer/i.test(n)) return 'Sommer'; if (/herbst/i.test(n)) return 'Herbst'; if (/weihnacht|winter/i.test(n)) return 'Winter';
+  if (/fasnacht|fastnacht|fasching|karneval/i.test(n)) return 'Fasnacht'; if (/oster/i.test(n)) return 'Ostern'; if (/pfingst/i.test(n)) return 'Pfingsten';
+  return '';
+}
+function ferienAbschnitte() {
+  var br = [];
+  FERIEN_BW.forEach(function (f) { var k = ferienKurz_(f[2]); if (k) br.push({ von: f[0], bis: f[1], k: k }); });
+  eigeneFreieTage().forEach(function (t) { var k = ferienKurz_(t.name); if (k) br.push({ von: t.von, bis: t.bis || t.von, k: k }); });
+  /* Fasnacht: falls nicht als eigene freie Tage eingetragen, die Fasnachtswoche (Rosenmontag = Ostern − 48 Tage) als Grenze nehmen. */
+  var jahre = {}; FERIEN_BW.forEach(function (f) { jahre[f[0].slice(0, 4)] = 1; });
+  Object.keys(jahre).forEach(function (j) {
+    var o = ostersonntag_(Number(j)), rm = addDays(o, -48);
+    if (!br.some(function (b) { return b.k === 'Fasnacht' && b.von.slice(0, 4) === j; })) br.push({ von: rm, bis: addDays(rm, 1), k: 'Fasnacht', geschaetzt: true });
+  });
+  br.sort(function (a, b) { return a.von.localeCompare(b.von); });
+  var out = [];
+  for (var i = 0; i + 1 < br.length; i++) {
+    var von = addDays(br[i].bis, 1), bis = addDays(br[i + 1].von, -1);
+    if (bis < von || br[i].k === br[i + 1].k) continue;
+    out.push({ id: von, von: von, bis: bis, label: br[i].k + ' → ' + br[i + 1].k });
+  }
+  return out;
+}
+/* Abschnitte des Schuljahrs rund um ein Datum; vorgewählt ist der Abschnitt, in dem das Datum liegt (sonst der letzte davor). */
+function ferienAbschnitteUm(datum) {
+  var d = String(datum || todayISO()), alle = ferienAbschnitte();
+  var start = alle.filter(function (a) { return /^Sommer/.test(a.label) && a.von <= d; }).pop();
+  var liste = alle.filter(function (a) { return start ? a.von >= start.von : true; });
+  var ende = liste.filter(function (a) { return /Sommer$/.test(a.label); })[0];
+  if (ende) liste = liste.filter(function (a) { return a.von <= ende.von; });
+  var akt = liste.filter(function (a) { return a.von <= d; }).pop() || liste[0] || null;
+  return { liste: liste, aktuell: akt };
+}
 function ostersonntag_(jahr) {
   var a = jahr % 19, b = Math.floor(jahr / 100), c = jahr % 100, d = Math.floor(b / 4), e = b % 4,
       f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
@@ -7129,7 +7173,7 @@ global.A = {
   uid: uid, esc: esc, num: num, clone: clone, parseJSON: parseJSON, alive: alive,
   todayISO: todayISO, addDays: addDays, tagVon: tagVon, fmtDate: fmtDate,
   fmtDateShort: fmtDateShort, tagName: tagName, fmtNote: fmtNote,
-  freierTag: freierTag, eigeneFreieTage: eigeneFreieTage, FERIEN_BW: FERIEN_BW,
+  freierTag: freierTag, eigeneFreieTage: eigeneFreieTage, FERIEN_BW: FERIEN_BW, ferienAbschnitte: ferienAbschnitte, ferienAbschnitteUm: ferienAbschnitteUm,
   isoToDate: isoToDate, dateToISO: dateToISO,
   klassen: klassen, kurseDerKlasse: kurseDerKlasse, alleKurse: alleKurse,
   klasseVonKurs: klasseVonKurs, kursLabel: kursLabel, kursFarbe: kursFarbe,
@@ -11294,7 +11338,7 @@ VIEWS.kurs = {
     var leistungen = A.list('Leistungen', function (l) { return l.kursId === kurs.id; })
       .sort(function (a, b) { return String(b.datum).localeCompare(String(a.datum)); });
 
-    var lRows = leistungen.length ? leistungen.map(function (l) {
+    var lZeile_ = function (l) {
       var noten = sus.map(function (s) { return A.noteFuer(l, s.id, kurs); }).filter(function (n) { return n !== null; });
       var schnitt = noten.length ? noten.reduce(function (a, b) { return a + b; }, 0) / noten.length : null;
       return '<button class="row" data-act="open-leistung" data-leistung="' + l.id + '">' +
@@ -11302,11 +11346,26 @@ VIEWS.kurs = {
         '<div class="row-sub">' + A.esc(l.kategorie) + ' · ' + (l.datum ? A.fmtDateShort(l.datum) : 'ohne Datum') +
         ' · ' + noten.length + '/' + sus.length + ' eingetragen</div></div>' +
         '<div class="row-val">' + A.fmtNote(schnitt) + '</div><div class="chev">›</div></button>';
-    }).join('') : empty('📝', 'Noch keine Leistungen erfasst.');
+    };
+    var lRows = leistungen.length ? leistungen.map(lZeile_).join('') : empty('📝', 'Noch keine Leistungen erfasst.');
 
     if (b === 'noten') {
-      return '<button class="btn primary block noten-neu-oben" data-act="leistung-neu" data-kurs="' + kurs.id + '">＋ Neue Leistung</button>' + mitarbeitSeitHTML_(kurs) +
-        card(leistungen.length ? 'Bestehende Leistung wählen' : 'Leistungen', lRows);
+      var kopfN = '<button class="btn primary block noten-neu-oben" data-act="leistung-neu" data-kurs="' + kurs.id + '">＋ Neue Leistung</button>' + mitarbeitSeitHTML_(kurs);
+      if (!leistungen.length) return kopfN + card('Leistungen', lRows);
+      /* V137: nach Art gruppiert (Mündlich, Schriftlich …) in der Reihenfolge der Gewichtung */
+      var baum = A.kategorienBaum(kurs), oben = {}, reihe = [];
+      baum.forEach(function (t) { reihe.push(t.name); oben[t.name] = t.name; t.unter.forEach(function (u) { oben[u.name] = t.name; }); });
+      var gruppen = {};
+      leistungen.forEach(function (l) { var g = oben[l.kategorie] || A.katZiel(kurs, l.kategorie) && oben[A.katZiel(kurs, l.kategorie)] || 'Sonstige'; (gruppen[g] = gruppen[g] || []).push(l); });
+      if (gruppen.Sonstige) reihe.push('Sonstige');
+      return kopfN + reihe.filter(function (g) { return gruppen[g]; }).map(function (g) {
+        var ls = gruppen[g], ds = [];
+        ls.forEach(function (l) { sus.forEach(function (s2) { var n = A.noteFuer(l, s2.id, kurs); if (n !== null && n !== undefined && !isNaN(n)) ds.push(n); }); });
+        var pz = baum.filter(function (t) { return t.name === g; })[0];
+        var kopf = '<div class="lg-kopf"><b>' + A.esc(g) + '</b><span>' + ls.length + ' Leistung' + (ls.length === 1 ? '' : 'en') + (pz ? ' · ' + String(Math.round(pz.prozent * 10) / 10).replace('.', ',') + ' %' : '') + '</span>' +
+          '<button class="lg-neu" data-act="leistung-neu" data-kurs="' + kurs.id + '" data-kat="' + A.esc(g) + '" title="Neue Leistung in ' + A.esc(g) + '">＋</button></div>';
+        return '<section class="lg-gruppe">' + kopf + '<div class="list">' + ls.map(function (l) { return lZeile_(l); }).join('') + '</div></section>';
+      }).join('');
     }
     if (b === 'uebersicht') {
     h += card('Notenspiegel (Gesamtnoten)',
@@ -13115,18 +13174,22 @@ ACT['muendlich-festlegen'] = function (el) {
   var sus = A.susMitNoten(kurs.id), werte = [];
   sus.forEach(function (x) { var b = A.mitarbeitBewertung(kurs.id, x.id); if (b) werte.push({ s: x, n: Math.round(b.note * 10) / 10, manuell: b.manuell }); });
   if (!werte.length) { window.toast('Seit dem letzten Festlegen gibt es keine Mitarbeits-Einträge.', true); return; }
-  var r = A.mitarbeitSeit(kurs.id), kat = muendlichZielKat_(kurs);
+  var r = A.mitarbeitSeit(kurs.id), kat = muendlichZielKat_(kurs), abU = A.ferienAbschnitteUm(A.todayISO());
   Modal.form({
     title: 'Mündliche Note festlegen',
     hinweis: 'Die aktuellen Mitarbeits-Noten von <b>' + werte.length + ' von ' + sus.length + '</b> Schüler:innen werden als eigene Leistung in „' + A.esc(kat) + '“ gespeichert' +
       (werte.some(function (w) { return w.manuell; }) ? ' (von Hand geänderte Noten gelten dabei)' : '') + '. Danach beginnt die Mitarbeit in diesem Fach wieder bei 0 – die alten Einträge bleiben im Verlauf sichtbar, zählen aber nicht mehr doppelt.',
     fields: [
-      { key: 'titel', label: 'Bezeichnung', value: 'Mündlich ' + (r ? A.fmtDateShort(r.datum) + '–' : 'bis ') + A.fmtDateShort(A.todayISO()) },
+      { key: 'abschnitt', label: 'Zeitraum', type: 'select', value: (abU.aktuell || {}).id || '',
+        options: abU.liste.map(function (a) { return { value: a.id, label: a.label + ' (' + A.fmtDateShort(a.von) + '–' + A.fmtDateShort(a.bis) + ')' }; }).concat([{ value: '', label: 'ohne Zeitraum' }]) },
+      { key: 'titel', label: 'Bezeichnung (optional)', value: '', placeholder: 'leer = „Mündlich ' + (abU.aktuell ? abU.aktuell.label : 'bis ' + A.fmtDateShort(A.todayISO())) + '“' },
       { key: 'kat', label: 'Art', type: 'select', value: kat, options: katOptionen_(kurs) }
     ],
     saveLabel: 'Festlegen',
     onSave: function (v) {
-      var l = A.put('Leistungen', { id: A.uid('le'), kursId: kurs.id, klasseId: kurs.klasseId, kategorie: v.kat, titel: String(v.titel || '').trim() || 'Mündlich', datum: A.todayISO(),
+      var ab = abU.liste.filter(function (a) { return a.id === v.abschnitt; })[0];
+      var l = A.put('Leistungen', { id: A.uid('le'), kursId: kurs.id, klasseId: kurs.klasseId, kategorie: v.kat,
+        titel: String(v.titel || '').trim() || 'Mündlich ' + (ab ? ab.label : 'bis ' + A.fmtDateShort(A.todayISO())), datum: A.todayISO(), abschnitt: ab ? ab.label : '',
         maxPunkte: '', gewicht: gewichtGleich_(kurs.id, v.kat), notenschluessel: '', quelle: 'mitarbeit' });
       werte.forEach(function (w) { A.put('Noten', { id: A.uid('no'), leistungId: l.id, susId: w.s.id, punkte: '', note: String(w.n), bemerkung: '', deleted: '' }); });
       mitarbeitNeuStarten_(kurs.id, l.id);
@@ -14702,16 +14765,19 @@ ACT['leistung-neu'] = function (el) {
   var kurse = A.alleKurse().filter(kursMitNoten_);
   if (!kurse.length) { window.toast('Zuerst eine Klasse mit Fach anlegen.', true); return; }
   var vorgabe = (el && el.getAttribute('data-kurs')) || (currentView().p && currentView().p.id) || kurse[0].id;
-  var k0 = A.byId('Kurse', vorgabe) || kurse[0];
+  var k0 = A.byId('Kurse', vorgabe) || kurse[0], abNeu = A.ferienAbschnitteUm(A.todayISO());
 
   Modal.form({
     title: 'Neue Leistung',
     fields: [
       { key: 'kursId', label: 'Kurs', type: 'select', value: k0.id,
         options: kurse.map(function (k) { return { value: k.id, label: A.kursLabel(k) }; }) },
-      { key: 'kategorie', label: 'Art', type: 'select',
+      { key: 'kategorie', label: 'Art', type: 'select', value: (el && el.getAttribute('data-kat') && katOptionen_(k0).filter(function (o) { return o.value === el.getAttribute('data-kat'); }).length) ? el.getAttribute('data-kat') : undefined,
         options: katOptionen_(k0) },
       { key: 'titel', label: 'Bezeichnung', placeholder: 'z. B. KA 1 – Inhaltsangabe' },
+      { key: 'abschnitt', label: 'Zeitraum (v. a. für Mündlich)', type: 'select', value: '',
+        options: [{ value: '', label: '– keiner –' }].concat(abNeu.liste.map(function (a) { return { value: a.id, label: a.label + ' (' + A.fmtDateShort(a.von) + '–' + A.fmtDateShort(a.bis) + ')' }; })),
+        hint: 'Ohne Bezeichnung heißt die Leistung dann z. B. „Mündlich Herbst → Winter“.' },
       { key: 'datum', label: 'Datum', type: 'date', value: A.todayISO() },
       { key: 'maxPunkte', label: 'Maximalpunkte', type: 'text', inputmode: 'decimal',
         hint: 'Leer lassen, um Noten direkt einzutragen.' },
@@ -14723,7 +14789,9 @@ ACT['leistung-neu'] = function (el) {
       var kurs = A.byId('Kurse', v.kursId);
       var l = A.put('Leistungen', {
         id: A.uid('le'), kursId: v.kursId, klasseId: kurs ? kurs.klasseId : '',
-        kategorie: v.kategorie, titel: v.titel.trim(), datum: v.datum,
+        kategorie: v.kategorie, datum: v.datum,
+        titel: v.titel.trim() || (function () { var ab = abNeu.liste.filter(function (a) { return a.id === v.abschnitt; })[0]; return ab ? v.kategorie + ' ' + ab.label : ''; })(),
+        abschnitt: (abNeu.liste.filter(function (a) { return a.id === v.abschnitt; })[0] || {}).label || '',
         maxPunkte: aufgabenParse_(v.aufgaben).length ? String(aufgabenParse_(v.aufgaben).reduce(function (s, a) { return s + a.max; }, 0)) : String(v.maxPunkte).replace(',', '.'),
         gewicht: gewichtGleich_(v.kursId, v.kategorie),
         notenschluessel: ''
@@ -15562,6 +15630,7 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V137', ['Leistungen im Fach sind nach Art gruppiert (Mündlich, Schriftlich …), mit eigenem ＋ je Art.', 'Mündliche Noten können einem Ferienabschnitt zugeordnet werden, z. B. „Herbst → Winter“ oder „Winter → Fasnacht“ – beim Festlegen und bei „Neue Leistung“.']],
   ['V136', ['Mündliche Noten: „Mündliche Note festlegen“ (im Fach unter Noten) speichert die aktuellen Mitarbeits-Noten als eigene Leistung – danach beginnt die Mitarbeit wieder bei 0. Dasselbe passiert, wenn du in einer mündlichen Leistung Vorschläge übernimmst und speicherst. Rückgängig ist möglich.']],
   ['V135', ['Stunde abschließen: Die App merkt sich, welche lila Aufgaben und welche HA-Einträge sie in Craft angelegt hat. Änderst oder löschst du den Übertrag, wird Craft automatisch mit aufgeräumt.', 'Mehr ist neu sortiert (Sicherheit & Anmeldung, Darstellung, Daten & Sicherung) und hat oben ein Suchfeld.', 'Noten: Suchfeld für Kind oder Fach – alle Fächer mit Schnitt, Tendenz und letzten Noten auf einen Blick.', 'Notenübersicht am Laptop: Klick auf ein Kind öffnet rechts eine Seitenleiste mit Einzelnoten und „Was brauche ich?“.', 'Noten eintragen am Laptop: Der Cursor steht gleich im ersten leeren Feld – Note tippen, Enter, nächstes Kind.', 'Unterbau: rund 180 ungenutzte Stilregeln entfernt (Darstellung unverändert).']],
   ['V134', ['Stunde abschließen: Geplantes ist als „geschafft“ abgehakt (grün); was nicht geschafft wurde, antippen (orange, „→ nächste Stunde“).', 'Die Hausaufgabe kommt in Craft jetzt in die Spalte „HA“ der nächsten Stunde dieses Kurses statt als Aufgabe. In der Stunde erscheint sie als „Hausaufgabe kontrollieren“.']],
