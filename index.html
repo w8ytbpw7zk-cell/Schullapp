@@ -3802,6 +3802,10 @@ body .main .straf-fach{display:inline-block;margin-left:6px;padding:1px 7px;bord
 body .main .noten-neu-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 body .main .noten-neu-reihe .btn{flex:1 1 200px;margin:0}
 body .main .th-fest{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+
+/* V140: Strafarbeit-Gründe */
+.sn-merken{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink-3);font-weight:500}
+.modal .sn-merken input[type=checkbox],.sn-merken input[type=checkbox]{-webkit-appearance:checkbox!important;appearance:auto!important;width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;flex:none;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -3944,7 +3948,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V139';
+var APP_VERSION = 'V140';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -12852,10 +12856,19 @@ ACT['straf-mehr'] = function (el) {
   var id = el.getAttribute('data-straf-id'), q = el.getAttribute('data-q'), x = strafAusId_(id); if (!x.sus) return;
   var b = function (act, t, sub) { return '<button class="row" data-sm="' + act + '"><div class="row-main"><div class="row-title">' + t + '</div>' + (sub ? '<div class="row-sub">' + sub + '</div>' : '') + '</div><div class="chev">›</div></button>'; };
   Modal.open({ title: A.susName(x.sus) + ' · ' + (x.kurs.fach || ''),
-    body: b('straf-frist', 'Frist · Umfang', 'Abgabedatum verschieben, doppelt/dreifach …') + b('straf-nachsitzen', 'Nicht abgegeben', 'Nachsitzen festlegen und Eltern informieren') +
+    body: (id.indexOf('|M-') > 0 ? b('straf-grund', 'Grund ändern', (x.aufgabe && x.aufgabe.grund) || 'noch kein Grund') : '') + b('straf-frist', 'Frist · Umfang', 'Abgabedatum verschieben, doppelt/dreifach …') + b('straf-nachsitzen', 'Nicht abgegeben', 'Nachsitzen festlegen und Eltern informieren') +
       (q !== 'auto' ? b('lstraf-zurueck', 'Zurücknehmen', 'Strafarbeit war ein Versehen') : '') + b('open-sus', 'Profil öffnen', ''),
     after: function (bg, close) { bg.addEventListener('click', function (e) { var r = e.target.closest('[data-sm]'); if (!r) return; var a = r.getAttribute('data-sm'); close();
       setTimeout(function () { var f = document.createElement('button'); f.setAttribute('data-straf-id', id); f.setAttribute('data-sus', x.sus.id); ACT[a](f); }, 0); }); } });
+};
+ACT['straf-grund'] = function (el) {
+  var id = el.getAttribute('data-straf-id') || '', key = id.split('|M-')[1], mm = A.clone(A.cfg('manuelleStrafen') || {}), r = key ? mm[key] : null; if (!r) return;
+  var sus = A.byId('SuS', r.susId);
+  Modal.open({ title: 'Grund · ' + (sus ? A.susName(sus) : ''), body: strafGrundFeldHTML_(r.grund || ''), foot: '<button class="btn primary" id="sgSave">Speichern</button>',
+    after: function (bg, close) {
+      bg.querySelector('#snGruende').addEventListener('click', function (e) { var b = e.target.closest('[data-sn-grund]'); if (b) b.classList.toggle('on'); });
+      bg.querySelector('#sgSave').addEventListener('click', function () { r.grund = strafGrundLesen_(bg); mm[key] = r; A.setCfg('manuelleStrafen', mm); close(); render(); window.toast('Grund gespeichert'); });
+    } });
 };
 ACT['straf-ansicht'] = function (el) { A.LS.set('strafAnsicht', el.getAttribute('data-m') || 'frist'); render(); };
 ACT['straf-unerledigt'] = function (el) { var id = el.getAttribute('data-straf-id'); if (!id) return; A.strafAufgabeErledigen(id, false); window.toast('Wieder offen'); render(); };
@@ -12863,7 +12876,30 @@ ACT['straf-unerledigt'] = function (el) { var id = el.getAttribute('data-straf-i
 /* V104: Strafarbeit direkt eintragen – unabhängig vom Vergessen-Zähler. */
 var STRAF_ANZAHL_OPT_ = [{ value: '1', label: '1× (einfach)' }, { value: '2', label: '2× (doppelt)' }, { value: '3', label: '3× (dreifach)' }, { value: '4', label: '4×' }, { value: '5', label: '5×' }, { value: '6', label: '6×' }];
 function strafAnzahlText_(n) { n = Number(n) || 1; return n > 1 ? n + '× ' : ''; }
-var STRAF_GRUENDE_ = ['Störung', 'Hausaufgaben', 'Material', 'Arbeitsverweigerung', 'Respektlos', 'Handy'];
+var STRAF_GRUENDE_ = ['Entschuldigung vergessen', 'Unterschrift fehlt', 'Hausaufgaben', 'Material', 'Störung', 'Arbeitsverweigerung', 'Respektlos', 'Handy'];
+/* V140: Gründe frei anpassbar (Mehr → Unterricht → Strafarbeit-Regeln oder direkt beim Eintragen merken). */
+function strafGruende_() { var g = A.cfg('strafGruende'); return Array.isArray(g) && g.length ? g : STRAF_GRUENDE_.slice(); }
+function strafGrundChips_(gewaehlt) {
+  var an = {}; (gewaehlt || []).forEach(function (g) { an[g] = 1; });
+  var liste = strafGruende_().slice(); (gewaehlt || []).forEach(function (g) { if (liste.indexOf(g) < 0) liste.push(g); });
+  return liste.map(function (g) { return '<button type="button" class="chip' + (an[g] ? ' on' : '') + '" data-sn-grund="' + A.esc(g) + '">' + A.esc(g) + '</button>'; }).join('');
+}
+/* Gewählte Knöpfe + freier Text → ein Grund-Text; eigener Text wird auf Wunsch als Knopf gemerkt. */
+function strafGrundLesen_(bg) {
+  var chips = Array.prototype.map.call(bg.querySelectorAll('[data-sn-grund].on'), function (b) { return b.getAttribute('data-sn-grund'); });
+  var frei = (bg.querySelector('#snGrund') || {}).value; frei = String(frei || '').trim();
+  var merk = bg.querySelector('#snMerken');
+  if (frei && merk && merk.checked && frei.length <= 40) { var l = strafGruende_(); if (l.indexOf(frei) < 0) { l.push(frei); A.setCfg('strafGruende', l); } chips.push(frei); frei = ''; }
+  return chips.join(', ') + (chips.length && frei ? ' – ' : '') + frei;
+}
+function strafGrundFeldHTML_(grundText) {
+  var teile = String(grundText || '').split(' – '), kopf = teile[0] || '', rest = teile.slice(1).join(' – ');
+  var bekannt = strafGruende_(), gew = kopf.split(', ').filter(function (g) { return g && bekannt.indexOf(g) >= 0; });
+  if (!gew.length && kopf) rest = grundText; 
+  return '<div class="field"><label>Grund <span class="small muted">– mehrere möglich</span></label><div class="chiplist" id="snGruende">' + strafGrundChips_(gew) + '</div>' +
+    '<input id="snGrund" placeholder="oder eigener Grund / Aufgabe, z. B. Text abschreiben S. 34" style="margin-top:8px" value="' + A.esc(rest) + '">' +
+    '<label class="sn-merken"><input type="checkbox" id="snMerken"> eigenen Grund als Knopf merken</label></div>';
+}
 function strafeNeuOeffnen_(kursId, susId, klasseId) {
   var kurse = klasseId ? A.kurseDerKlasse(klasseId) : A.alleKurse(); if (!kurse.length) { window.toast('Noch kein Fach angelegt.', true); return; }
   if (!kursId && klasseId) kursId = kurse[0].id;
@@ -12873,8 +12909,7 @@ function strafeNeuOeffnen_(kursId, susId, klasseId) {
   var gewaehlt = {}; if (susId) gewaehlt[susId] = 1;
   var body = '<div class="field"><label>Fach</label><select id="snKurs">' + kursAusw.map(function (k) { return '<option value="' + k.id + '"' + (k.id === kursId ? ' selected' : '') + '>' + A.esc(A.kursLabel(k)) + '</option>'; }).join('') + '</select></div>' +
     '<div class="field"><label>Wer? <span class="small muted" id="snAnz"></span></label><div class="sn-sus" id="snSus"></div></div>' +
-    '<div class="field"><label>Grund</label><div class="chiplist" id="snGruende">' + STRAF_GRUENDE_.map(function (g) { return '<button type="button" class="chip" data-sn-grund="' + A.esc(g) + '">' + A.esc(g) + '</button>'; }).join('') + '</div>' +
-    '<input id="snGrund" placeholder="oder eigener Grund / Aufgabe, z. B. Text abschreiben S. 34" style="margin-top:8px"></div>' +
+    strafGrundFeldHTML_('') +
     '<div class="field"><label>Umfang</label><div class="chiplist" id="snAnzahl">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="chip' + (n === 1 ? ' on' : '') + '" data-sn-anzahl="' + n + '">' + (n === 1 ? 'einfach' : n === 2 ? 'doppelt' : n === 3 ? 'dreifach' : n + '×') + '</button>'; }).join('') + '</div></div>' +
     '<div class="field"><label>Abgeben bis</label><input type="date" id="snFrist" value="' + A.addDays(A.todayISO(), strafFristTage_()) + '"></div>';
   Modal.open({
@@ -12890,14 +12925,13 @@ function strafeNeuOeffnen_(kursId, susId, klasseId) {
       }
       selK.addEventListener('change', zeichnen);
       box.addEventListener('click', function (e) { var b = e.target.closest('[data-sn-sus]'); if (!b) return; var id = b.getAttribute('data-sn-sus'); if (gewaehlt[id]) delete gewaehlt[id]; else gewaehlt[id] = 1; zeichnen(); });
-      bg.querySelector('#snGruende').addEventListener('click', function (e) { var b = e.target.closest('[data-sn-grund]'); if (!b) return; var on = !b.classList.contains('on'); bg.querySelectorAll('[data-sn-grund]').forEach(function (x) { x.classList.remove('on'); }); if (on) b.classList.add('on'); });
+      bg.querySelector('#snGruende').addEventListener('click', function (e) { var b = e.target.closest('[data-sn-grund]'); if (b) b.classList.toggle('on'); });
       bg.querySelector('#snAnzahl').addEventListener('click', function (e) { var b = e.target.closest('[data-sn-anzahl]'); if (!b) return; bg.querySelectorAll('[data-sn-anzahl]').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); });
       zeichnen();
       bg.querySelector('#snSave').addEventListener('click', function () {
         var kid = selK.value, sus = A.susDesKurses(kid).filter(function (s) { return gewaehlt[s.id]; });
         if (!sus.length) { window.toast('Bitte mindestens eine Schüler:in antippen.', true); return; }
-        var chip = bg.querySelector('[data-sn-grund].on'), frei = bg.querySelector('#snGrund').value.trim();
-        var grund = [chip ? chip.getAttribute('data-sn-grund') : '', frei].filter(Boolean).join(' – ');
+        var grund = strafGrundLesen_(bg);
         var frist = bg.querySelector('#snFrist').value || A.addDays(A.todayISO(), strafFristTage_());
         var anzB = bg.querySelector('[data-sn-anzahl].on'), anz = anzB ? Number(anzB.getAttribute('data-sn-anzahl')) : 1;
         var mm = A.clone(A.cfg('manuelleStrafen') || {});
@@ -13166,6 +13200,8 @@ ACT['strafarbeit'] = function () {
       { key: 'listenStrafe', label: 'Einsammel-Listen: Strafarbeit für alle, die bis zur Frist nicht abgeben (Voreinstellung)', type: 'checkbox', value: A.cfg('listenStrafeStandard') !== false },
       { key: 'fristTage', label: 'Strafarbeit abgeben nach wie vielen Tagen? (Voreinstellung)', type: 'text', inputmode: 'numeric', value: String(strafFristTage_()),
         hint: 'Gilt für neu eingetragene Strafarbeiten und für die aus Listen. Umfang (doppelt, dreifach …) wählst du je Strafarbeit.' },
+      { key: 'gruende', label: 'Gründe zum Antippen (einer pro Zeile)', type: 'textarea', value: strafGruende_().join('\n'),
+        hint: 'Erscheinen beim Eintragen einer Strafarbeit als Knöpfe, z. B. „Entschuldigung vergessen“, „Material“.' },
       { key: 'zuruecksetzen', label: 'Gemeldete Hinweise zurücksetzen', type: 'checkbox', value: false,
         hint: 'Danach meldet die App bereits erreichte Stände noch einmal.' },
       { key: 'erledigtReset', label: 'Abgehakte Strafarbeiten zurücksetzen', type: 'checkbox', value: false,
@@ -13179,6 +13215,8 @@ ACT['strafarbeit'] = function () {
       A.setCfg('strafarbeitAb', Math.round(A.num(String(v.ab).replace(',', '.'), 0)));
       var lt = Math.round(A.num(v.listenTage, 7) || 7), ft = Math.round(A.num(v.fristTage, 7) || 7);
       A.setCfg('listenFristTage', lt > 0 ? lt : 7); A.setCfg('strafFristTage', ft > 0 ? ft : 7); A.setCfg('listenStrafeStandard', !!v.listenStrafe);
+      var gl = String(v.gruende || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      A.setCfg('strafGruende', gl.length ? gl : STRAF_GRUENDE_.slice());
       if (v.zuruecksetzen) A.setCfg('strafHinweise', {});
       if (v.erledigtReset) A.setCfg('strafErledigt', {});
     }
@@ -15733,6 +15771,7 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V140', ['Strafarbeiten: Beim Eintragen kannst du mehrere Gründe antippen, z. B. „Entschuldigung vergessen“, „Unterschrift fehlt“, „Material“. Eigene Gründe lassen sich als Knopf merken oder unter Strafarbeit-Regeln anpassen. Über ⋯ → „Grund ändern“ geht es auch nachträglich.']],
   ['V139', ['Projekte mit festem Anteil: Im Fach unter Noten „＋ Projekt mit festem Anteil“, z. B. „Zeig was du kannst“ = 25 %. Nur Noten eintragen, keine Punkte. Die Arten teilen sich die übrigen 75 %, und fehlende Projektnoten erscheinen nicht als „Noten offen“.']],
   ['V138', ['Strafarbeiten pro Klasse: Die Erinnerung unter „Heute“ kommt an jedem Tag, an dem du die Klasse hast – egal in welchem Fach. In der Stunde siehst du alle offenen Strafarbeiten der Klasse, das Fach steht klein dabei.']],
   ['V137', ['Leistungen im Fach sind nach Art gruppiert (Mündlich, Schriftlich …), mit eigenem ＋ je Art.', 'Mündliche Noten können einem Ferienabschnitt zugeordnet werden, z. B. „Herbst → Winter“ oder „Winter → Fasnacht“ – beim Festlegen und bei „Neue Leistung“.']],
