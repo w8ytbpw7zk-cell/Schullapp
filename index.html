@@ -3794,6 +3794,14 @@ body .main .lg-kopf b{font-size:15px;font-weight:650;color:var(--ink)}
 body .main .lg-kopf span{font-size:12.5px;color:var(--ink-3)}
 body .main .lg-neu{margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink-3);font:inherit;font-size:18px;cursor:pointer}
 @media(hover:hover){body .main .lg-neu:hover{background:var(--nhover);color:var(--ink)}}
+
+/* V138: Fach-Hinweis bei Strafarbeiten aus anderen Fächern */
+body .main .straf-fach{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--nb-soft);color:var(--ink-3);font-size:11.5px;font-weight:600;vertical-align:1px}
+
+/* V139: Projekt mit festem Anteil */
+body .main .noten-neu-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+body .main .noten-neu-reihe .btn{flex:1 1 200px;margin:0}
+body .main .th-fest{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 </style>
 </head>
 <body>
@@ -3936,7 +3944,7 @@ var TABLES = ['Klassen', 'Kurse', 'SuS', 'Stundenplan', 'Stunden', 'Mitarbeit',
               'Leistungen', 'Noten', 'Checks', 'Settings'];
 
 /* Eine einzige Stelle für die Versionsangabe (Anzeige unter „Mehr“). */
-var APP_VERSION = 'V137';
+var APP_VERSION = 'V139';
 
 /* V15: Diese Adresse ist die verbindliche Login-Adresse. */
 /* V58: Keine feste Server-Adresse mehr in der App. Sie wird über den Einladungslink/-code oder Mehr → Server gesetzt. */
@@ -6497,10 +6505,30 @@ function katZiel(kurs, kat) {
   for (i = 0; i < b.length; i++) if (b[i].name === kat && b[i].unter.length) return b[i].unter[0].name;
   return null;
 }
+/* V139: Leistungen mit festem Anteil an der Gesamtnote (z. B. Projekt „Zeig was du kannst“ = 25 %).
+   Sie gehören zu keiner Art. Die Arten teilen sich den Rest. Wer (noch) keine Note dafür hat, wird nur aus den Arten berechnet. */
+function festAnteil(l) { var p = num(l && l.festAnteil, 0); return p > 0 ? Math.min(100, p) : 0; }
+function anteilLeistungen(kurs) {
+  return list('Leistungen', function (l) { return l.kursId === kurs.id && festAnteil(l) > 0 && inZeitraum(l.datum); })
+    .sort(function (a, b) { return String(a.datum || '').localeCompare(String(b.datum || '')); });
+}
+function anteilMischen(kurs, susId, katNote) {
+  var sumP = 0, sumPN = 0, teile = [];
+  anteilLeistungen(kurs).forEach(function (l) {
+    var p = festAnteil(l), n = noteFuer(l, susId, kurs);
+    teile.push({ name: l.titel || 'Projekt', anteil: p, note: n, leistungId: l.id });
+    if (n === null) return;
+    sumP += p; sumPN += p * n;
+  });
+  if (!sumP) return { note: katNote, teile: teile };
+  if (sumP > 100) { sumPN = sumPN / sumP * 100; sumP = 100; }
+  if (katNote === null || katNote === undefined || sumP >= 100) return { note: sumPN / sumP, teile: teile };
+  return { note: (1 - sumP / 100) * katNote + sumPN / 100, teile: teile };
+}
 function kategorieSchnitt(kurs, susId, katName, extra) {
   var sumG = 0, sumGN = 0, anzahl = 0, zielCache = {};
   list('Leistungen', function (l) {
-    if (l.kursId !== kurs.id || !inZeitraum(l.datum)) return false;
+    if (l.kursId !== kurs.id || !inZeitraum(l.datum) || festAnteil(l)) return false;
     if (l.kategorie === katName) return true;
     if (!(l.kategorie in zielCache)) zielCache[l.kategorie] = katZiel(kurs, l.kategorie);
     return zielCache[l.kategorie] === katName;
@@ -6547,7 +6575,8 @@ function gesamtnote(kurs, susId, extra) {
       sumG += tg; sumGN += tg * r.note;
     }
   });
-  return { note: sumG ? sumGN / sumG : null, detail: detail };
+  var mix = anteilMischen(kurs, susId, sumG ? sumGN / sumG : null);
+  return { note: mix.note, detail: detail, anteile: mix.teile, artenNote: sumG ? sumGN / sumG : null };
 }
 
 function notenspiegel(noten) {
@@ -7183,7 +7212,7 @@ global.A = {
   kategorienVon: kategorienVon, kategorienBaum: kategorienBaum, teilnahme: teilnahme, istVkl: istVkl, susMitNoten: susMitNoten, katZiel: katZiel, schluesselVon: schluesselVon,
   noteLinear: noteLinear, noteAusPunkten: noteAusPunkten, punkteFuerNote: punkteFuerNote,
   linearerSchluessel: linearerSchluessel, rundeNote: rundeNote, normNote: normNote,
-  noteFuer: noteFuer, kategorieSchnitt: kategorieSchnitt, gesamtnote: gesamtnote,
+  noteFuer: noteFuer, kategorieSchnitt: kategorieSchnitt, gesamtnote: gesamtnote, festAnteil: festAnteil, anteilLeistungen: anteilLeistungen, anteilMischen: anteilMischen,
   mitarbeitSchnitt: mitarbeitSchnitt, mitarbeitWerte: mitarbeitWerte, mitarbeitWerteAktuell: mitarbeitWerteAktuell, mitarbeitSeit: mitarbeitSeit, mitarbeitAktuell: mitarbeitAktuell, smileyMap: smileyMap,
   notenspiegel: notenspiegel, inZeitraum: inZeitraum,
   planFuerTag: planFuerTag, planZelle: planZelle,
@@ -7449,7 +7478,7 @@ function kachelGrid_(titel, inhalt) {
 }
 function kursNotenStat_(kurs) {
   var sus = A.susMitNoten(kurs.id);
-  var ls = A.list('Leistungen', function (l) { return l.kursId === kurs.id; });
+  var ls = A.list('Leistungen', function (l) { return l.kursId === kurs.id && !A.festAnteil(l); });
   var offen = 0;
   ls.forEach(function (l) { sus.forEach(function (s) { if (A.noteFuer(l, s.id, kurs) === null) offen++; }); });
   return { leistungen: ls.length, offen: offen, schnitt: kursSchnitt(kurs) };
@@ -9334,7 +9363,11 @@ function inboxDaten_(datum){
     elternInbox_().forEach(function(h){var sus=A.byId('SuS',h.susId),k=A.byId('Kurse',h.kursId);if(k&&!inboxKursAmDatum_(k.id,datum))return;items.push({key:'eltern|'+elternVorgangKey_(h),typ:h.typ,h:h,sus:sus,kurs:k,titel:h.typ==='positiv'?'Positive Rückmeldung möglich':(sus?A.susName(sus):''),sub:h.typ==='positiv'?((h.signal==='mitarbeit_verbessert'?'Mitarbeit deutlich verbessert':'Mitarbeit zuletzt besonders stark')+(k&&k.fach?' · '+k.fach:'')):(h.punkt+' · '+h.anzahl+'×'+(k&&k.fach?' · '+k.fach:''))});});
   }
   aufgabenAlle().filter(function(a){if(!a||a.erledigt||a.typ==='todo')return false;if(a.typ==='liste')return aufgabeErinnerungAmDatum_(a,datum);return !!a.frist&&a.frist<=datum&&inboxKursAmDatum_(a.kursId,datum);}).slice(0,12).forEach(function(a){var k=a.typ==='liste'?aufgabeErinnerKursAmDatum_(a,datum):A.byId('Kurse',a.kursId),st=a.typ==='liste'?listenStand(a,k):null,off=st?Math.max(0,st.gesamt-st.erledigt):undefined,fristText='offen';if(a.frist){fristText=a.frist<datum?'seit '+A.fmtDateShort(a.frist)+' fällig':(a.frist===datum?'heute fällig':'bis '+A.fmtDateShort(a.frist));}items.push({key:'liste|'+a.id+'|'+(a.frist||''),typ:'liste',a:a,kurs:k,offen:off,titel:a.titel,sub:fristText+(k?' · '+A.kursLabel(k):'')});});
-  var strafGesehen_={};A.alleKurse().forEach(function(k){var heuteKurs=inboxKursAmDatum_(k.id,datum);A.offeneStrafarbeiten(k.id).filter(function(x){var f=x.aufgabe.frist;if(strafGesehen_[x.aufgabe.id])return false;var nsx=x.aufgabe.nachsitzen;var ok=nsx?(nsx.datum<=datum):(heuteKurs||(f&&f<=datum));if(ok)strafGesehen_[x.aufgabe.id]=1;return ok;}).slice(0,6).forEach(function(x){var f=x.aufgabe.frist,ns=x.aufgabe.nachsitzen,faellig=!!(f&&f<=datum);if(ns)faellig=true;var sub=ns?((ns.datum===datum?'Nachsitzen heute':'Nachsitzen war am '+A.fmtDateShort(ns.datum)+' – erledigt?')+(ns.zeit?' · '+ns.zeit:'')):(faellig?(f===datum?'Strafarbeit heute fällig – abgegeben?':'Strafarbeit seit '+A.fmtDateShort(f)+' fällig – abgegeben?'):('offene Strafarbeit'+(f?' · abgeben bis '+A.fmtDateShort(f):'')));if(x.aufgabe.quelle==='manuell')sub=(faellig||ns?sub:'Strafarbeit'+(f?' · abgeben bis '+A.fmtDateShort(f):''))+(x.aufgabe.grund?' · '+x.aufgabe.grund:'');else if(x.aufgabe.quelle==='liste')sub=(faellig||ns?sub:'Strafarbeit'+(f?' · abgeben bis '+A.fmtDateShort(f):''))+' · „'+x.aufgabe.listeTitel+'“ fehlt noch';if(x.aufgabe.anzahl>1)sub=x.aufgabe.anzahl+'× · '+sub;items.push({key:'straf|'+(x.aufgabe&&x.aufgabe.id||k.id+'|'+x.sus.id),typ:'straf',sus:x.sus,kurs:k,x:x,faellig:faellig,titel:A.susName(x.sus),sub:sub+' · '+(k.fach||'')});});});
+  /* V138: Strafarbeiten pro Klasse – Erinnerung an jedem Tag, an dem ich die Klasse in irgendeinem Fach habe. */
+  var strafGesehen_={},strafKl_={};A.alleKurse().forEach(function(k){var kid=k.klasseId||('k:'+k.id);(strafKl_[kid]=strafKl_[kid]||[]).push(k);});
+  Object.keys(strafKl_).forEach(function(kid){var kurseKl=strafKl_[kid],heuteKlasse=kurseKl.some(function(k){return inboxKursAmDatum_(k.id,datum);}),alleX=[];
+   kurseKl.forEach(function(k){A.offeneStrafarbeiten(k.id).forEach(function(x){alleX.push({x:x,k:k});});});
+   alleX.filter(function(o){var x=o.x,f=x.aufgabe.frist;if(strafGesehen_[x.aufgabe.id])return false;var nsx=x.aufgabe.nachsitzen;var ok=nsx?(nsx.datum<=datum):(heuteKlasse||(f&&f<=datum));if(ok)strafGesehen_[x.aufgabe.id]=1;return ok;}).sort(function(a,b){return A.susName(a.x.sus).localeCompare(A.susName(b.x.sus),'de');}).slice(0,15).forEach(function(o){var x=o.x,k=o.k;var f=x.aufgabe.frist,ns=x.aufgabe.nachsitzen,faellig=!!(f&&f<=datum);if(ns)faellig=true;var sub=ns?((ns.datum===datum?'Nachsitzen heute':'Nachsitzen war am '+A.fmtDateShort(ns.datum)+' – erledigt?')+(ns.zeit?' · '+ns.zeit:'')):(faellig?(f===datum?'Strafarbeit heute fällig – abgegeben?':'Strafarbeit seit '+A.fmtDateShort(f)+' fällig – abgegeben?'):('offene Strafarbeit'+(f?' · abgeben bis '+A.fmtDateShort(f):'')));if(x.aufgabe.quelle==='manuell')sub=(faellig||ns?sub:'Strafarbeit'+(f?' · abgeben bis '+A.fmtDateShort(f):''))+(x.aufgabe.grund?' · '+x.aufgabe.grund:'');else if(x.aufgabe.quelle==='liste')sub=(faellig||ns?sub:'Strafarbeit'+(f?' · abgeben bis '+A.fmtDateShort(f):''))+' · „'+x.aufgabe.listeTitel+'“ fehlt noch';if(x.aufgabe.anzahl>1)sub=x.aufgabe.anzahl+'× · '+sub;items.push({key:'straf|'+(x.aufgabe&&x.aufgabe.id||k.id+'|'+x.sus.id),typ:'straf',sus:x.sus,kurs:k,x:x,faellig:faellig,titel:A.susName(x.sus),sub:sub+(k.fach?' · aus '+k.fach:'')});});});
   return items;
 }
 /* V77: je mehr Kacheln, desto kleiner */
@@ -10486,12 +10519,25 @@ VIEWS.stunde = {
     var haK = craftHaKontrolle_(kurs, p.datum);
     if (haK && ueb && ueb.ha && haK.text.indexOf(ueb.ha) >= 0) haK = null; /* V134: steht schon im Übertrag */
     if (haK) oben += '<div class="ha-kontrolle"><span class="ha-ico">' + ICON_('haken') + '</span><div><b>Hausaufgabe kontrollieren</b><span>' + A.esc(haK.text) + ' · aufgegeben ' + A.tagName(A.tagVon(haK.datum)).slice(0, 2) + ' ' + A.fmtDateShort(haK.datum) + '</span></div></div>';
-    var offeneStrafen = ansicht.strafen ? A.offeneStrafarbeiten(kurs.id).filter(function (x) { var ns = x.aufgabe.nachsitzen; return !ns || ns.datum <= p.datum; }) : [];
+    /* V138: in der Stunde alle offenen Strafarbeiten der Klasse – egal aus welchem Fach */
+    var offeneStrafen = [];
+    if (ansicht.strafen) {
+      var imKurs_ = {}, gesehenS_ = {};
+      A.susDesKurses(kurs.id).forEach(function (x) { imKurs_[x.id] = 1; });
+      (kurs.klasseId ? A.alleKurse().filter(function (k2) { return k2.klasseId === kurs.klasseId; }) : [kurs]).forEach(function (k2) {
+        A.offeneStrafarbeiten(k2.id).forEach(function (x) {
+          var ns = x.aufgabe.nachsitzen;
+          if (gesehenS_[x.aufgabe.id] || !imKurs_[x.sus.id] || (ns && ns.datum > p.datum)) return;
+          gesehenS_[x.aufgabe.id] = 1; x.kursS = k2; offeneStrafen.push(x);
+        });
+      });
+      offeneStrafen.sort(function (a, b) { return A.susName(a.sus).localeCompare(A.susName(b.sus), 'de'); });
+    }
     if (offeneStrafen.length) {
       unten += card('Offene Strafarbeiten', offeneStrafen.map(function (x) {
         var grund = x.stand.teile.map(function (p) { return p.anzahl + '× ' + A.esc(p.name); }).join(' · ');
         return '<div class="straf-offen-row">' +
-          '<div class="straf-offen-main"><div class="straf-offen-name">' + A.esc(A.susName(x.sus)) + '</div>' +
+          '<div class="straf-offen-main"><div class="straf-offen-name">' + A.esc(A.susName(x.sus)) + (x.kursS && x.kursS.id !== kurs.id && x.kursS.fach ? ' <span class="straf-fach">' + A.esc(x.kursS.fach) + '</span>' : '') + '</div>' +
           '<div class="straf-offen-sub">' + (x.aufgabe.anzahl > 1 ? '<b class="straf-anz">' + x.aufgabe.anzahl + '× Strafarbeit</b> · ' : '') + (x.aufgabe.quelle === 'manuell' ? (x.aufgabe.grund ? (x.aufgabe.anzahl > 1 ? '' : 'Strafarbeit: ') + A.esc(x.aufgabe.grund) + ' · ' : (x.aufgabe.anzahl > 1 ? '' : 'Strafarbeit · ')) + 'eingetragen ' + A.fmtDateShort(x.aufgabe.vergeben) : x.aufgabe.quelle === 'liste'
             ? 'Liste „' + A.esc(x.aufgabe.listeTitel) + '“ nicht abgegeben' + (x.aufgabe.listeFrist ? ' (Frist ' + A.fmtDateShort(x.aufgabe.listeFrist) + ')' : '') + ' · Liste zusätzlich einsammeln'
             : 'seit dem ' + x.aufgabe.schwelle + '. Vergessen fällig' + (grund ? ' · ' + grund : '')) +
@@ -11350,20 +11396,23 @@ VIEWS.kurs = {
     var lRows = leistungen.length ? leistungen.map(lZeile_).join('') : empty('📝', 'Noch keine Leistungen erfasst.');
 
     if (b === 'noten') {
-      var kopfN = '<button class="btn primary block noten-neu-oben" data-act="leistung-neu" data-kurs="' + kurs.id + '">＋ Neue Leistung</button>' + mitarbeitSeitHTML_(kurs);
+      var kopfN = '<div class="noten-neu-reihe"><button class="btn primary noten-neu-oben" data-act="leistung-neu" data-kurs="' + kurs.id + '">＋ Neue Leistung</button>' +
+        '<button class="btn noten-neu-oben" data-act="projekt-neu" data-kurs="' + kurs.id + '">＋ Projekt mit festem Anteil</button></div>' + mitarbeitSeitHTML_(kurs);
       if (!leistungen.length) return kopfN + card('Leistungen', lRows);
       /* V137: nach Art gruppiert (Mündlich, Schriftlich …) in der Reihenfolge der Gewichtung */
       var baum = A.kategorienBaum(kurs), oben = {}, reihe = [];
       baum.forEach(function (t) { reihe.push(t.name); oben[t.name] = t.name; t.unter.forEach(function (u) { oben[u.name] = t.name; }); });
       var gruppen = {};
-      leistungen.forEach(function (l) { var g = oben[l.kategorie] || A.katZiel(kurs, l.kategorie) && oben[A.katZiel(kurs, l.kategorie)] || 'Sonstige'; (gruppen[g] = gruppen[g] || []).push(l); });
+      leistungen.forEach(function (l) { var g = A.festAnteil(l) ? 'Fester Anteil' : (oben[l.kategorie] || A.katZiel(kurs, l.kategorie) && oben[A.katZiel(kurs, l.kategorie)] || 'Sonstige'); (gruppen[g] = gruppen[g] || []).push(l); });
+      if (gruppen['Fester Anteil']) reihe.unshift('Fester Anteil');
       if (gruppen.Sonstige) reihe.push('Sonstige');
       return kopfN + reihe.filter(function (g) { return gruppen[g]; }).map(function (g) {
         var ls = gruppen[g], ds = [];
         ls.forEach(function (l) { sus.forEach(function (s2) { var n = A.noteFuer(l, s2.id, kurs); if (n !== null && n !== undefined && !isNaN(n)) ds.push(n); }); });
-        var pz = baum.filter(function (t) { return t.name === g; })[0];
-        var kopf = '<div class="lg-kopf"><b>' + A.esc(g) + '</b><span>' + ls.length + ' Leistung' + (ls.length === 1 ? '' : 'en') + (pz ? ' · ' + String(Math.round(pz.prozent * 10) / 10).replace('.', ',') + ' %' : '') + '</span>' +
-          '<button class="lg-neu" data-act="leistung-neu" data-kurs="' + kurs.id + '" data-kat="' + A.esc(g) + '" title="Neue Leistung in ' + A.esc(g) + '">＋</button></div>';
+        var pz = baum.filter(function (t) { return t.name === g; })[0], festG = g === 'Fester Anteil';
+        var festSum = festG ? ls.reduce(function (a, l) { return a + A.festAnteil(l); }, 0) : 0, rest = Math.max(0, 100 - A.anteilLeistungen(kurs).reduce(function (a, l) { return a + A.festAnteil(l); }, 0));
+        var kopf = '<div class="lg-kopf"><b>' + A.esc(festG ? 'Projekte mit festem Anteil' : g) + '</b><span>' + (festG ? String(festSum).replace('.', ',') + ' % der Gesamtnote' : ls.length + ' Leistung' + (ls.length === 1 ? '' : 'en') + (pz ? ' · ' + String(Math.round(pz.prozent * 10) / 10).replace('.', ',') + ' %' + (rest < 100 ? ' von ' + String(rest).replace('.', ',') + ' %' : '') : '')) + '</span>' +
+          '<button class="lg-neu" data-act="' + (festG ? 'projekt-neu' : 'leistung-neu') + '" data-kurs="' + kurs.id + '"' + (festG ? '' : ' data-kat="' + A.esc(g) + '"') + ' title="Neu">＋</button></div>';
         return '<section class="lg-gruppe">' + kopf + '<div class="list">' + ls.map(function (l) { return lZeile_(l); }).join('') + '</div></section>';
       }).join('');
     }
@@ -11381,7 +11430,7 @@ VIEWS.kurs = {
         var istMa = A.cfg('mitarbeitAktiv') && A.cfg('mitarbeitKategorie') === c.name;
         return '<th>' + A.esc(c.name) + '<br><span style="font-weight:500">' + katProzentText_(kats, kats.indexOf(c)) + '</span>' +
           (istMa ? '<span class="th-hint">Mitarbeits-Vorschlag · änderbar</span>' : '') + '</th>';
-      }).join('') + '<th>Ges.</th></tr>';
+      }).join('') + A.anteilLeistungen(kurs).map(function (l) { return '<th class="th-fest">' + A.esc(l.titel || 'Projekt') + '<br><span style="font-weight:500">' + String(A.festAnteil(l)).replace('.', ',') + ' % fest</span></th>'; }).join('') + '<th>Ges.</th></tr>';
 
       var tb = sus.map(function (s) {
         var g = A.gesamtnote(kurs, s.id);
@@ -11400,11 +11449,12 @@ VIEWS.kurs = {
               '<span class="ma-wert">' + A.fmtNote(d.note, 2) + '</span>' +
               '<span class="ma-meta">' + A.esc(meta) + ' ✎</span></button></td>';
         }).join('');
+        tds += (g.anteile || []).map(function (a) { return '<td class="' + noteKlasse(a.note) + '">' + A.fmtNote(a.note, 1) + '</td>'; }).join('');
         return '<tr data-act="open-sus" data-sus="' + s.id + '" data-nt-sus="' + s.id + '"><td class="name">' + A.esc(A.susKurz(s)) + '</td>' +
           tds + '<td class="gesamt ' + noteKlasse(g.note) + '">' + A.fmtNote(g.note, 2) + '</td></tr>';
       }).join('');
 
-      h += notenWarnungenHTML_(kurs);
+      h += notenWarnungenHTML_(kurs) + festAnteilHinweis_(kurs);
       h += '<div class="nt-layout" data-nt-kurs="' + kurs.id + '"><div class="nt-tab">' + card('Notenübersicht', '<div class="tbl-wrap"><table class="grades">' +
         '<thead>' + th + '</thead><tbody>' + tb + '</tbody></table></div>') + '</div>' +
         '<aside class="nt-seite" id="ntSeite"><div class="nt-leer">Kind in der Tabelle anklicken – hier stehen dann alle Einzelnoten, Tendenz und „Was brauche ich?“.</div></aside></div>';
@@ -11483,6 +11533,8 @@ VIEWS.sus = {
         g.detail.map(function (d) {
           return '<div class="kv"><span class="k">' + A.esc(d.name) + ' <span class="small muted">×' + d.gewicht +
             ', ' + d.anzahl + '</span></span><span class="v ' + noteKlasse(d.note) + '">' + A.fmtNote(d.note) + '</span></div>';
+        }).join('') + (g.anteile || []).map(function (a) {
+          return '<div class="kv"><span class="k">' + A.esc(a.name) + ' <span class="small muted">' + String(a.anteil).replace('.', ',') + ' % fest' + (a.note === null ? ', zählt erst mit Note' : '') + '</span></span><span class="v ' + noteKlasse(a.note) + '">' + A.fmtNote(a.note) + '</span></div>';
         }).join('') + (kursMitNoten_(kurs) ? pgInlineHTML_(kurs, s.id) : '') +
         '</div>';
 
@@ -11621,7 +11673,7 @@ main.addEventListener('input', function (e) {
 
 /* V110: Hinweise, wenn Leistungen nicht oder ungleich zählen. */
 function notenWarnungenHTML_(kurs) {
-  var ls = A.list('Leistungen', function (l) { return l.kursId === kurs.id; }), h = '';
+  var ls = A.list('Leistungen', function (l) { return l.kursId === kurs.id && !A.festAnteil(l); }), h = '';
   var weg = ls.filter(function (l) { return A.katZiel(kurs, l.kategorie) === null; });
   var umgeleitet = ls.filter(function (l) { var z = A.katZiel(kurs, l.kategorie); return z !== null && z !== l.kategorie; });
   if (weg.length) h += '<div class="warn-box noten-warn"><b>' + weg.length + ' Leistung(en) zählen nicht mit</b>, weil ihre Art nicht in der Gewichtung steht: ' +
@@ -12676,7 +12728,7 @@ function gesamtTeil_(kurs, susId, extra, ohne) {
       var r = A.kategorieSchnitt(kurs, susId, t.name, extra); if (!r || tg === 0) return; sumG += tg; sumGN += tg * r.note;
     }
   });
-  return sumG ? sumGN / sumG : null;
+  return A.anteilMischen(kurs, susId, sumG ? sumGN / sumG : null).note;
 }
 function prognoseTeil_(kurs, susId, kat, ohne) {
   var g1 = gesamtTeil_(kurs, susId, { kat: kat, note: 1 }, ohne), g6 = gesamtTeil_(kurs, susId, { kat: kat, note: 6 }, ohne);
@@ -14122,7 +14174,7 @@ function notenPdfFooter_(seite, gesamt) {
 function notenPdfOverviewCmd_(kurs) {
   var W = 841.89, H = 595.28, margin = 34;
   var sus = A.susMitNoten(kurs.id);
-  var kats = A.kategorienVon(kurs);
+  var kats = A.kategorienVon(kurs), festL = A.anteilLeistungen(kurs);
   var noten = sus.map(function (s) { return A.gesamtnote(kurs, s.id).note; }).filter(function (n) { return n !== null; });
   var schnitt = noten.length ? noten.reduce(function (a, b) { return a + b; }, 0) / noten.length : null;
   var zeitraum = '';
@@ -14139,12 +14191,13 @@ function notenPdfOverviewCmd_(kurs) {
   var rowH = sus.length ? Math.max(10.5, Math.min(16, bodyH / sus.length)) : 16;
   var nameW = 180;
   var totalW = 54, zeugW = 54;
-  var catW = kats.length ? (W - 2 * margin - nameW - totalW - zeugW) / kats.length : 0;
-  if (catW < 42 && kats.length) {
+  var nSp = kats.length + festL.length;
+  var catW = nSp ? (W - 2 * margin - nameW - totalW - zeugW) / nSp : 0;
+  if (catW < 42 && nSp) {
     nameW = 145;
     totalW = 48;
     zeugW = 48;
-    catW = (W - 2 * margin - nameW - totalW - zeugW) / kats.length;
+    catW = (W - 2 * margin - nameW - totalW - zeugW) / nSp;
   }
 
   var x = margin, y = top - headerH;
@@ -14152,6 +14205,10 @@ function notenPdfOverviewCmd_(kurs) {
   x += nameW;
   kats.forEach(function (c) {
     notenPdfCell_(cmd, c.name + ' ×' + c.gewicht, x, y, catW, headerH, { fill: 0.93, fontSize: 7.5, minFont: 5.2 });
+    x += catW;
+  });
+  festL.forEach(function (l) {
+    notenPdfCell_(cmd, (l.titel || 'Projekt') + ' ' + A.festAnteil(l) + '%', x, y, catW, headerH, { fill: 0.93, fontSize: 7.5, minFont: 5.2 });
     x += catW;
   });
   notenPdfCell_(cmd, 'Ges.', x, y, totalW, headerH, { fill: 0.91, fontSize: 8.2 }); x += totalW;
@@ -14166,6 +14223,10 @@ function notenPdfOverviewCmd_(kurs) {
     xx += nameW;
     g.detail.forEach(function (d) {
       notenPdfCell_(cmd, A.fmtNote(d.note, 2), xx, y, catW, rowH, { fill: fill, fontSize: 7.7 });
+      xx += catW;
+    });
+    (g.anteile || []).forEach(function (a) {
+      notenPdfCell_(cmd, A.fmtNote(a.note, 1), xx, y, catW, rowH, { fill: fill, fontSize: 7.7 });
       xx += catW;
     });
     notenPdfCell_(cmd, A.fmtNote(g.note, 2), xx, y, totalW, rowH, { fill: 0.965, fontSize: 8.2 }); xx += totalW;
@@ -14824,9 +14885,51 @@ ACT['noten-fertig'] = function () {
 
 ACT['open-leistung'] = function (el) { push('leistung', { id: el.getAttribute('data-leistung') }); };
 
+/* V139: Projekt mit festem Anteil anlegen/bearbeiten – Noten direkt (1–6), keine Punkte, keine „offen“-Hinweise. */
+function projektFormular_(kurs, l) {
+  var neu = !l;
+  Modal.form({
+    title: neu ? 'Projekt mit festem Anteil' : 'Projekt bearbeiten',
+    hinweis: 'Für Noten, die einen festen Teil der Gesamtnote ausmachen – z. B. „Zeig was du kannst“ = 25 %. Die Arten (Mündlich, Schriftlich …) teilen sich dann die übrigen Prozent. Du trägst nur Noten ein, keine Punkte. Wer keine Note hat, wird ganz normal nur aus den Arten berechnet – es erscheint kein Hinweis „Noten offen“.',
+    fields: [
+      { key: 'titel', label: 'Bezeichnung', value: neu ? 'Zeig was du kannst' : l.titel },
+      { key: 'festAnteil', label: 'Anteil an der Gesamtnote (%)', type: 'text', inputmode: 'decimal', value: neu ? '25' : String(A.festAnteil(l)) },
+      { key: 'datum', label: 'Datum', type: 'date', value: neu ? A.todayISO() : l.datum }
+    ],
+    validate: function (v) {
+      var p = A.num(String(v.festAnteil).replace(',', '.'), null);
+      if (p === null || p <= 0 || p >= 100) return 'Bitte einen Anteil zwischen 1 und 99 % eingeben.';
+      var andere = A.anteilLeistungen(kurs).filter(function (x) { return !l || x.id !== l.id; }).reduce(function (a, x) { return a + A.festAnteil(x); }, 0);
+      if (andere + p >= 100) return 'Zusammen mit den anderen festen Anteilen (' + andere + ' %) wären es 100 % oder mehr.';
+      return '';
+    },
+    saveLabel: neu ? 'Anlegen und Noten eintragen' : 'Speichern',
+    onSave: function (v) {
+      var p = String(A.num(String(v.festAnteil).replace(',', '.'), 25));
+      if (neu) {
+        var nl = A.put('Leistungen', { id: A.uid('le'), kursId: kurs.id, klasseId: kurs.klasseId, kategorie: 'Fester Anteil', titel: String(v.titel || '').trim() || 'Projekt',
+          datum: v.datum || A.todayISO(), maxPunkte: '', gewicht: '1', notenschluessel: '', festAnteil: p });
+        setTimeout(function () { push('leistung', { id: nl.id }); }, 0);
+      } else {
+        l.titel = String(v.titel || '').trim() || l.titel; l.festAnteil = p; l.datum = v.datum || l.datum; A.put('Leistungen', l);
+      }
+    },
+    onDelete: neu ? null : function () { A.delKaskade('Leistungen', l.id); window.toast('Gelöscht – unter Mehr → „Zuletzt gelöscht“ wiederherstellbar'); back(); },
+    deleteHint: 'Dieses Projekt samt aller eingetragenen Noten löschen?',
+    focus: false
+  });
+}
+ACT['projekt-neu'] = function (el) { var k = A.byId('Kurse', el.getAttribute('data-kurs')); if (k) projektFormular_(k, null); };
+function festAnteilHinweis_(kurs) {
+  var fl = A.anteilLeistungen(kurs); if (!fl.length) return '';
+  var sum = fl.reduce(function (a, l) { return a + A.festAnteil(l); }, 0);
+  return '<div class="hint-box noten-warn">' + fl.map(function (l) { return '„' + A.esc(l.titel || 'Projekt') + '“ zählt ' + String(A.festAnteil(l)).replace('.', ',') + ' %'; }).join(', ') +
+    ' der Gesamtnote. Die Arten teilen sich die übrigen ' + String(100 - sum).replace('.', ',') + ' % (die Prozentzahlen oben gelten innerhalb dieser ' + String(100 - sum).replace('.', ',') + ' %). Wer keine Projektnote hat, wird nur aus den Arten berechnet.</div>';
+}
 ACT['leistung-bearbeiten'] = function (el) {
   var l = A.byId('Leistungen', el.getAttribute('data-leistung'));
   var kurs = A.byId('Kurse', l.kursId);
+  if (A.festAnteil(l)) return projektFormular_(kurs, l);
   Modal.form({
     title: 'Leistung bearbeiten',
     fields: [
@@ -15630,6 +15733,8 @@ ACT['fehlerprotokoll'] = function () {
 };
 
 var AENDERUNGEN_ = [
+  ['V139', ['Projekte mit festem Anteil: Im Fach unter Noten „＋ Projekt mit festem Anteil“, z. B. „Zeig was du kannst“ = 25 %. Nur Noten eintragen, keine Punkte. Die Arten teilen sich die übrigen 75 %, und fehlende Projektnoten erscheinen nicht als „Noten offen“.']],
+  ['V138', ['Strafarbeiten pro Klasse: Die Erinnerung unter „Heute“ kommt an jedem Tag, an dem du die Klasse hast – egal in welchem Fach. In der Stunde siehst du alle offenen Strafarbeiten der Klasse, das Fach steht klein dabei.']],
   ['V137', ['Leistungen im Fach sind nach Art gruppiert (Mündlich, Schriftlich …), mit eigenem ＋ je Art.', 'Mündliche Noten können einem Ferienabschnitt zugeordnet werden, z. B. „Herbst → Winter“ oder „Winter → Fasnacht“ – beim Festlegen und bei „Neue Leistung“.']],
   ['V136', ['Mündliche Noten: „Mündliche Note festlegen“ (im Fach unter Noten) speichert die aktuellen Mitarbeits-Noten als eigene Leistung – danach beginnt die Mitarbeit wieder bei 0. Dasselbe passiert, wenn du in einer mündlichen Leistung Vorschläge übernimmst und speicherst. Rückgängig ist möglich.']],
   ['V135', ['Stunde abschließen: Die App merkt sich, welche lila Aufgaben und welche HA-Einträge sie in Craft angelegt hat. Änderst oder löschst du den Übertrag, wird Craft automatisch mit aufgeräumt.', 'Mehr ist neu sortiert (Sicherheit & Anmeldung, Darstellung, Daten & Sicherung) und hat oben ein Suchfeld.', 'Noten: Suchfeld für Kind oder Fach – alle Fächer mit Schnitt, Tendenz und letzten Noten auf einen Blick.', 'Notenübersicht am Laptop: Klick auf ein Kind öffnet rechts eine Seitenleiste mit Einzelnoten und „Was brauche ich?“.', 'Noten eintragen am Laptop: Der Cursor steht gleich im ersten leeren Feld – Note tippen, Enter, nächstes Kind.', 'Unterbau: rund 180 ungenutzte Stilregeln entfernt (Darstellung unverändert).']],
